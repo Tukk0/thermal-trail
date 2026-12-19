@@ -1,0 +1,48 @@
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+
+const read = file => fs.readFileSync('src/' + file, 'utf8');
+const core = read('levels.js') + read('engine.js');
+const runCore = script => vm.runInNewContext(core + '\n' + script, { console, require, performance });
+
+// Compute minimum viable entry heat backwards, including the all-recordings route.
+function calculateThresholds() {
+  const needs = [10], storyNeeds = [10], localNeeds = [10];
+  function minimum(logs, reserve) {
+    let lo = 1, hi = 11;
+    while (lo < hi) {
+      const m = (lo + hi) >> 1;
+      if (solve(initial(m * 10), logs, false, reserve)) hi = m;
+      else lo = m + 1;
+    }
+    if (lo === 11) throw new Error('Unreachable route in ' + area.name);
+    return lo * 10;
+  }
+  for (let i = levels.length - 1; i >= 0; i--) {
+    configure(i);
+    localNeeds.unshift(minimum(false, 10));
+    needs.unshift(minimum(false, needs[0]));
+    storyNeeds.unshift(minimum(true, storyNeeds[0]));
+  }
+  return { needs, storyNeeds, localNeeds };
+}
+const thresholds = runCore('(' + calculateThresholds.toString() + ')()');
+const reserves = 'const ' + Object.entries(thresholds)
+  .map(([k, v]) => k + '=' + JSON.stringify(v)).join(',') + ';\n';
+const script = core + reserves + ['campaign.js', 'sound.js', 'effects.js', 'play.js'].map(read).join('');
+new vm.Script(script);
+const html = read('shell.html')
+  .replace('{{style}}', () => read('game.css'))
+  .replace('{{stars}}', () => read('stars.svg'))
+  .replace('{{script}}', () => script);
+
+if (process.argv.includes('--test')) {
+  assert.ok(html === fs.readFileSync('thermal-trail.html', 'utf8'), 'Rebuild thermal-trail.html first');
+  const test = file => fs.readFileSync('test/' + file, 'utf8');
+  runCore(reserves + test('audit.js'));
+  runCore(test('trail-test.js'));
+  require('./test/sim.cjs');
+} else {
+  fs.writeFileSync('thermal-trail.html', html);
+}

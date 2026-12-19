@@ -1,0 +1,960 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тепловой след · Операция «Маяк»</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--ice:#75ecff;--o:#ffa64f;--red:#ff6677;--f:#eaf5ff;--dim:#a1b7c9;--line:#294155;--board:min(61vw,calc(100svh - 160px),650px)}
+body{margin:0;color:var(--f);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 30% 40%,#142e41 0%,transparent 65%),#07101b;min-height:100svh;display:grid;align-content:center}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,#6dd6ff06 1px,transparent 1px),linear-gradient(#6dd6ff06 1px,transparent 1px);background-size:45px 45px;z-index:-1}
+main{width:min(95vw,calc(var(--board) + 375px));margin:auto;padding:16px 0}
+header,.row,.legend,button,.brand,.controls{display:flex;align-items:center}header,.row,.legend{justify-content:space-between}
+header{margin-bottom:20px}.brand{gap:12px;font-size:clamp(17px,2.1vw,22px);font-weight:850;letter-spacing:1.6px}.brand svg{width:37px}.brand span{color:#ff994c}
+button{color:inherit;background:#182c3f;border:1px solid #335168;padding:11px 14px;cursor:pointer;font:inherit;font-weight:600;gap:8px;justify-content:center;border-radius:9px;transition:background .16s;touch-action:manipulation}
+button:hover:not(:disabled){background:#26435a;border-color:#78c6e7}button:focus-visible,svg:focus-visible{outline:2px solid var(--ice);outline-offset:3px}button:disabled{opacity:.42;cursor:default}
+button svg{width:18px;height:18px;flex-shrink:0}.ghost{border:none;background:none;color:#b9ccdc;font-size:14px;padding:8px 10px}.layout{display:grid;grid-template-columns:1fr 345px;gap:30px;align-items:center}.screen{position:relative;min-width:0}
+#frame{position:relative;border-radius:16px;border:1px solid #476377;box-shadow:0 12px 50px #01081196,inset 0 0 0 4px #0f202c,inset 0 0 0 6px #344c60;background:linear-gradient(125deg,#415f70,#132331 48%,#466072);padding:11px}
+#map{display:block;width:100%;border-radius:6px;touch-action:manipulation;user-select:none;background:#07101b;box-shadow:0 0 0 2px #09121c}
+.legend{margin:14px 2px 0;color:#b9cddd;font-size:13px;font-weight:500;gap:5px}.legend span{display:flex;align-items:center;gap:7px}.dot{display:inline-block;width:10px;height:10px;background:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 50%,transparent);border-radius:50%}
+.mono,small,.kicker,.cost{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums}
+.kicker,.mono{text-transform:uppercase;letter-spacing:1.65px;font-size:12px;font-weight:700;color:var(--ice)}
+.mono{color:#9cb7ca;letter-spacing:1px}h1{font-size:clamp(34px,4vw,47px);letter-spacing:-1.6px;line-height:1.06;margin:9px 0 10px}p{margin:0;color:#c1d3e2}.goal{font-size:16px;line-height:1.46}.gold{color:#ffd371}.meter{margin:20px 0 16px}.meter .row{font-weight:600}.meter strong{color:var(--o);font-size:21px}.bar{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:6px 0}.bar i{height:11px;border-radius:2px;background:#233847}.bar .on{background:linear-gradient(90deg,#ff8a3c,#ffb355);box-shadow:0 0 12px #fb813133}
+.cost{color:#a1b9cc;font-size:12px;font-weight:500}
+.tip{padding:15px 16px 14px;border:1px solid #294c62;border-left:3px solid var(--ice);background:#102539;border-radius:5px 11px 11px 5px;margin-bottom:16px;min-height:126px}
+.tip strong{font-size:16px;color:var(--ice)}.tip p{margin:5px 0;color:#d9e8f4;font-size:14px;min-height:41px}.tip button{padding:3px 0 0;color:#8ce4fa;font-size:13px;background:none;border:none;text-decoration:underline;text-underline-offset:3px}
+.controls{gap:9px;flex-wrap:wrap}.controls button{font-size:14px;flex:1;white-space:nowrap;min-height:46px;padding:10px 9px}.controls #lure{flex:1.55;background:#ff994c;border-color:#ffb978;color:#211307}.controls #lure:not(:disabled):hover{background:#ffb46f}.controls #lure.active{background:#6f401c;color:#fff4d8}
+.controls .ghost{min-height:38px;font-size:13px}.keys{text-align:center;font-size:12px;color:#90a9bc;margin-top:12px}kbd{font:12px monospace;border:1px solid #405669;padding:1px 5px;border-radius:4px}
+#result{position:absolute;inset:0;background:#030d18af;display:grid;place-items:center;backdrop-filter:blur(3px);border-radius:14px;z-index:2}#result[hidden],dialog:not([open]){display:none}
+.box,dialog{background:#102335;border:1px solid #406178;color:var(--f);width:min(90%,420px);text-align:left;padding:26px;border-radius:15px;box-shadow:0 20px 45px #01081170}.box h2,dialog h2{margin:5px 0 9px;font-size:27px}.box p{margin-bottom:18px}.box .controls button{background:#25475c}
+dialog{max-width:92vw;width:490px}dialog::backdrop{background:#030d19d9;backdrop-filter:blur(4px)}dialog p{margin:13px 0}dialog b{color:#fff}dialog button{width:100%;margin-top:20px}
+.pulse{animation:beat 1.65s ease-in-out infinite alternate}.bob{animation:float 2.8s ease-in-out infinite alternate}@keyframes beat{from{opacity:.5}to{opacity:1}}@keyframes float{to{transform:translateY(-3px)}}
+@media(min-width:861px) and (max-height:730px){:root{--board:min(56vw, max(485px,100svh - 130px))}header{margin-bottom:12px}.meter{margin:12px 0}.keys{margin-top:7px}main{padding:10px 0}.tip{margin-bottom:12px;padding:12px}}
+@media(max-width:860px){body{display:block}main{width:min(94vw,590px);padding:10px 0 20px}header{margin-bottom:10px}.layout{display:flex;flex-direction:column;gap:0;align-items:stretch}.screen{order:2;margin:10px auto;width:min(100%,52svh)}aside{display:contents}.intro{order:0}.intro h1{font-size:23px;margin:4px 0;letter-spacing:-.4px}.goal,.tip p{font-size:14px}.meter{order:1;margin:4px 0 0}.meter .row{font-size:13px}.meter strong{font-size:17px}.bar{margin:3px 0}.bar i{height:7px}.tip{order:3;min-height:0;padding:9px 12px;margin:0 0 9px}.tip p{min-height:0;margin:3px 0}.tip strong{font-size:15px}.controls{order:4;gap:5px}.keys{display:none}.legend{margin-top:7px;font-size:12px}.brand{font-size:15px;gap:6px;letter-spacing:1px}.brand svg{width:26px}.ghost{font-size:13px}.kicker,.mono{font-size:10px}.cost{font-size:11px}#frame{padding:8px}.box{padding:16px}.box h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{--board:min(61vw,calc(100svh - 202px),640px)}
+main{padding:10px 0}
+header{margin-bottom:10px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+nav button{justify-content:flex-start;gap:9px;min-width:0;padding:9px 10px;background:#0e1e2e;border-color:#263e51;color:#b1c6da;font-size:14px;letter-spacing:-.15px}
+nav button b{display:grid;place-items:center;min-width:24px;height:24px;background:#213a50;color:#9bbbd4;border-radius:6px;font:700 12px monospace}
+nav button[aria-current]{background:#12354a;color:#ecfcff;border-color:#65d5e9}
+nav button[aria-current] b{color:#052536;background:var(--ice)}
+nav button.done b{background:#154c44;color:#83f5c2}
+nav button.done[aria-current]{border-color:#86e8c7}
+#count{font-size:13px;font-weight:600;letter-spacing:0;color:#86e8c7}
+#title{display:block}
+#next{background:#76e5f7;border-color:transparent;color:#062331;width:100%;margin-bottom:9px}
+#next:hover{background:#aaf6ff}
+[hidden]{display:none!important}
+#record{color:#9bc0d6;font-size:12px;padding:2px 0}
+#bar .on:nth-child(-n+2){background:#ff874b}
+#coldKey{color:#ade4ff}
+.legend{flex-wrap:wrap}
+#droneKey{--c:#ff6078}
+#droneKey.tracker{--c:#ca88ff}
+#droneKey.guard{--c:#ff8c63}
+.trackerBot{filter:hue-rotate(-72deg)}
+.guardBot{filter:hue-rotate(29deg)}
+.squall{animation:wind 1.65s linear infinite}
+@keyframes wind{to{stroke-dashoffset:-45}}
+#goal{min-height:48px}
+.tip{min-height:146px;margin-bottom:12px}
+.meter{margin:12px 0}
+.keys{margin-top:5px}
+h1{font-size:clamp(34px,4vw,43px)}
+@media(min-width:861px) and (max-height:790px){
+:root{--board:min(56vw,max(450px,100svh - 182px))}
+nav{margin-bottom:12px}nav button{padding:6px 9px}
+header{margin-bottom:8px}.layout{gap:24px}main{padding:6px 0}.meter{margin:9px 0}.tip{min-height:128px;padding:10px 13px;margin-bottom:10px}h1{margin:5px 0 7px;font-size:34px}.goal{font-size:15px}.keys{margin-top:4px}.controls button{min-height:39px;padding:7px}.controls .ghost{min-height:34px}
+}
+@media(min-width:861px) and (max-width:970px){nav button{font-size:13px;gap:5px;padding:8px}}
+@media(max-width:860px){.meter{margin:3px 0}.tip{min-height:0}nav{gap:4px;margin:0 0 10px}nav button{flex-direction:column;gap:2px;padding:5px 0;font-size:11px}nav button b{height:17px;font-size:11px}#count{display:none}#goal{min-height:0}#record{padding:0;font-size:11px}.screen{width:min(100%,48svh)}.legend{font-size:11px;gap:4px}.legend span{gap:3px}.dot{width:7px;height:7px}.box{padding:14px}.box p{font-size:14px;margin-bottom:10px}.box h2{margin:4px 0}.kicker{letter-spacing:1px}}
+@media(max-width:410px){nav button{font-size:10px}.legend{font-size:10px}.tip{padding:8px 10px}}
+:root{--mint:#87f4c8;--pink:#ffc0ed;--board:min(60vw,max(465px,100svh - 176px),690px)}
+body{background:radial-gradient(ellipse at 32% 35%,#153348,transparent 65%),#07101b}
+header{margin-bottom:13px}.brand{margin-right:auto}.brand svg{width:31px}
+header .ghost{padding:7px 10px}#count{font:600 12px monospace;margin-right:15px}
+main{width:min(95vw,calc(var(--board) + 381px))}.layout{grid-template-columns:1fr 355px;gap:26px}
+nav{display:flex;align-items:center;gap:0;margin:0 0 16px}
+nav button,nav button:disabled{position:relative;display:grid;place-items:center;flex:1;justify-content:center;opacity:1;border:0;border-radius:0;color:#7a99af;background:none;padding:0;isolation:isolate}
+nav button:before{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:#253f52;z-index:-1}
+nav button:first-child:before{left:50%}nav button:last-child:before{right:50%}
+nav button.done:before{background:#417a71}
+nav button b{font-size:13px;height:30px;width:35px;border-radius:8px;background:#102234;color:#839fb4;border:1px solid #335068}
+nav button.done b{border-color:#408879}
+nav button[aria-current],nav button:hover:not(:disabled){background:none}
+nav button[aria-current] b,nav button:hover:not(:disabled) b{background:#9df2ff;color:#092e3e;border-color:#c0f6ff;box-shadow:0 0 18px #25cef048}
+nav button:nth-child(4n+1):not(:first-child):after{content:'';position:absolute;left:-4px;width:5px;height:12px;background:#0a1a28;box-shadow:inset 2px 0 #475e6d,inset -2px 0 #475e6d;transform:skewX(-18deg)}
+#routeBtn{color:#c4edff}#routeBtn svg{width:16px}
+#route,#rules{width:min(92vw,570px);max-height:88svh;overscroll-behavior:contain}
+dialog .x{position:absolute;right:13px;top:12px;width:34px;height:34px;margin:0;border:0;font-size:23px}
+dialog p{font-size:14px}dialog h3{margin:18px 0 6px;font-size:15px;color:var(--ice)}
+#chapters button{margin:4px 0 0;padding:8px 10px;font-size:14px;justify-content:flex-start}
+#chapters button.current{border-color:#72ddfb}#chapters button small{margin-left:auto;color:var(--mint)}
+#chapters p{padding:8px 11px;margin:0 0 5px;color:#edc8e3;font-size:13px}
+#saveStatus{font-size:12px}#yes{color:#062333;background:var(--ice)}
+#items p{display:flex;gap:9px;align-items:center}#items svg{flex-shrink:0;width:44px}
+#fees{font-family:inherit;font-size:13px;letter-spacing:0}.bar{margin:4px 0}.meter{margin:12px 0}
+#bar i.on{background:linear-gradient(100deg,#ff8946,#ffbd65)}
+#record{font-size:13px}#goal{font-size:15px;min-height:44px}#area{font-size:clamp(29px,3.3vw,39px);margin:7px 0}
+.legend{font-size:12px;justify-content:center;gap:5px 16px;margin-top:8px}
+.legend span{gap:5px}.legend b{font-weight:500}.legend svg{width:23px;height:23px}
+#gear{display:flex;gap:12px;color:#8cebc8;margin:0 0 11px;font-size:13px;align-items:center}
+#gear span{display:flex;align-items:center;gap:4px}#gear svg{width:26px;height:26px}
+#logNum{color:var(--pink)}#access{color:#a7cdff}
+.tip{min-height:134px;padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-start}
+.tip p{line-height:1.4;margin-bottom:8px}.tip .row{margin-top:auto;gap:4px}
+.tip #logHint{color:var(--pink)}.tip button{font-size:13px}.tip button:disabled{opacity:.55}
+.controls #lure{background:linear-gradient(110deg,#ff9645,#ffbd72)}
+#frame{background:linear-gradient(140deg,#54748a,#172837 40%,#416379);padding:10px}
+#result{overflow:auto;align-items:safe center}.box{margin:10px 0}
+#logLine{font-size:14px;color:var(--pink);border-left:2px solid currentColor;padding-left:10px}
+#toast{position:absolute;top:0;left:0;pointer-events:none;z-index:1;font:900 19px monospace;color:#adffdb;text-shadow:0 2px 6px black,0 1px 3px #002d1b}
+#toast.rise{animation:rise 1.15s ease-out both}@keyframes rise{from{transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-38px)}}
+#status{font-size:12px;color:var(--mint)}#subtitle{letter-spacing:1px}
+#map{background:#08111a}body[data-act="1"]{background:radial-gradient(ellipse at 32% 35%,#134245,transparent 65%),#07141c}
+body[data-act="2"]{background:radial-gradient(ellipse at 32% 35%,#3e2434,transparent 65%),#0f101c}
+@media(min-width:861px) and (max-height:780px){
+header{margin-bottom:8px}nav{margin-bottom:11px}.meter{margin:7px 0}.tip{min-height:124px;padding:9px 12px}#gear{margin-bottom:7px}#area{font-size:32px}.legend{gap:5px 10px}
+}
+@media(max-width:860px){
+main{width:min(94vw,560px)}.layout{gap:0}header{margin-bottom:9px}header .ghost{font-size:12px;padding:5px;gap:4px}.brand svg{width:24px}.brand{font-size:14px;letter-spacing:.6px}
+nav{margin-bottom:11px}nav button b{width:clamp(21px,6.2vw,30px);height:24px;font-size:11px;min-width:0;border-radius:6px}nav button:nth-child(4n+1):not(:first-child):after{display:none}
+#area{font-size:23px;margin:3px 0}#goal{font-size:13px;min-height:0}#fees{font-size:11px}#record{font-size:11px}.meter{margin:5px 0 0}
+#gear{order:1;font-size:12px;gap:9px;margin:3px 0 0}#gear svg{width:20px;height:20px}
+.screen{margin:5px auto 7px;width:min(100%,max(300px,47svh))}.legend{margin-top:5px;font-size:11px;gap:2px 9px}.legend svg{width:17px;height:17px}.legend span{gap:3px}
+#frame{padding:6px;border-radius:10px}.tip{min-height:0;padding:8px 10px;margin-bottom:7px}.tip p{font-size:13px;margin:2px 0 4px}.tip button{font-size:12px}
+.controls button{min-height:39px;padding:6px 8px}.controls .ghost{min-height:33px}.box{width:94%;padding:12px}.box h2{font-size:20px}.box p,#logLine{font-size:13px;margin-bottom:8px}
+#route,#rules{padding:16px}#chapters button{font-size:13px;padding:8px}#chapters button small{font-size:10px}
+}
+@media(max-width:385px){.brand svg,#routeBtn svg{display:none}header .ghost{padding:4px}.brand{font-size:13px}.legend{font-size:10px;gap:3px 6px}.kicker{font-size:10px}}
+.tip #warm{color:var(--mint)}.tip .row{justify-content:space-between}.tip button{padding:4px 0}.tip #hint{color:var(--ice)}
+:root{--accent:#77e9ff;--atmos:67,169,244}
+body[data-act="1"]{--atmos:64,215,198;--accent:#82ffdb}
+body[data-act="2"]{--atmos:101,130,255;--accent:#95caff}
+body[data-act="3"]{--atmos:159,99,240;--accent:#d1afff}
+body[data-act="4"]{--atmos:240,109,91;--accent:#ffb575}
+body[data-act]{background:#040916;isolation:isolate}
+body:before{display:none}
+#cosmos{position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 18% 42%,rgba(var(--atmos),.21),transparent 63%),radial-gradient(ellipse at bottom right,#10263d,transparent 58%),linear-gradient(145deg,#060d1b,#030915)}
+#cosmos svg{width:100%;height:100%;position:absolute}
+#cosmos:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,#05102040 15%,#050e20b0 64%,#060d1bde 81%,#07101b42);pointer-events:none}
+#horizon{position:absolute;width:175vw;height:175vw;left:-125vw;top:50vh;border-radius:100%;background:radial-gradient(circle at 50% 50%,#030714 66.5%,#091727 68%,rgba(var(--atmos),.18) 69.5%,rgba(var(--atmos),.66) 70.45%,#dcfaff 70.68%);box-shadow:0 -1px 5px #b4eaff,0 -8px 26px rgba(var(--atmos),.44),0 -24px 115px rgba(var(--atmos),.32);opacity:.83}
+#cosmos .cloud{animation:drift 38s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(24px,-15px);opacity:.32}}
+header{gap:4px}nav button b{width:30px;height:27px;font-size:12px;border-radius:7px;transition:background .3s}
+nav button:nth-child(4n+1):not(:first-child):after{height:9px;width:5px;left:-2px}
+#music,#sound{padding:7px 8px;position:relative;color:var(--accent)}
+#music svg,#sound svg{width:19px;height:19px}
+#music[aria-pressed=false],#sound[aria-pressed=false]{color:#8f9bae}
+button[aria-pressed=false]:after{content:'';width:22px;height:2px;position:absolute;background:currentColor;transform:rotate(-45deg);box-shadow:0 1px 2px #07111c}
+#frame{box-shadow:0 14px 60px #010811c9,inset 0 0 0 3px #162538,inset 0 0 0 5px #344c60,0 0 34px rgba(var(--atmos),.14);border-color:#678198}
+#frame:before,#frame:after{content:'';z-index:1;pointer-events:none;position:absolute;left:8%;top:3px;right:8%;height:2px;background:linear-gradient(90deg,var(--accent) 0% 12%,transparent 12% 88%,var(--accent) 88%);filter:drop-shadow(0 0 4px var(--accent))}
+#frame:after{top:auto;bottom:3px}
+#map{box-shadow:0 0 0 2px #020916,inset 0 0 30px #000;overflow:hidden}
+#hunter,#walker,#spark circle{transform-box:fill-box;transform-origin:center}
+#spark,#foot,#frost{pointer-events:none}
+#frost{animation:mist 13s ease-in-out infinite alternate}
+@keyframes mist{from{transform:translate(-5px,0);opacity:.48}to{transform:translate(14px,26px);opacity:.88}}
+body.moving #intent,body.moving #play [role=button]{opacity:0}
+body.moving #map,body.moving main button:not(#music):not(#sound){pointer-events:none}
+body.moving #turn{color:var(--accent)}
+#turn{white-space:nowrap}#subtitle{color:var(--accent)}
+#bar i{position:relative;transition:background .24s,box-shadow .24s,opacity .18s}
+#bar .target:after{content:'';height:calc(100% + 5px);width:2px;background:white;position:absolute;top:-2px;right:-3px;box-shadow:0 0 5px #fff9}
+#target{color:#abf7dc;font-size:13px;font-weight:600;margin-top:3px}
+#target.low{color:#ffc579}
+#hazard{color:#ff95ae}#hazard i{color:#70edda;font-style:normal}
+#result:not([hidden]) .box,dialog[open]{animation:reveal .25s ease-out both}
+@keyframes reveal{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:none}}
+#levels button:focus-visible{outline-offset:0}
+#backtrack{font-size:13px;color:#ffca91;width:100%;margin-bottom:5px}
+#goal{line-height:1.43}.tip{background:linear-gradient(115deg,#112a3ef7,#102032ed);border-left-color:var(--accent)}
+#title{color:var(--accent)}.controls #lure:not(:disabled){box-shadow:0 4px 20px #ff8d3826}
+#music:hover,#sound:hover{background:#193149}
+@media(min-width:861px) and (max-width:980px){nav button b{width:27px}.legend{gap:4px 8px}}
+@media(max-width:860px){nav{display:grid;grid-template-columns:repeat(10,1fr);row-gap:4px}nav button b{width:26px;height:21px;font-size:11px}nav button:nth-child(4n+1):not(:first-child):after{display:none}header{gap:1px}#music,#sound{padding:6px}#music svg,#sound svg{width:16px;height:16px}.brand{font-size:13px}.brand svg,#routeBtn svg{display:none}#target{font-size:12px;margin:0}#gear{margin:2px 0}.legend{gap:3px 7px}.tip{padding:6px 9px}#frame:after,#frame:before{display:none}}
+@media(max-width:410px){#routeBtn,#help{font-size:11px;padding:4px}.brand{letter-spacing:0;font-size:12px}#music,#sound{padding:5px}}
+@media(max-width:350px){header{flex-wrap:wrap}.brand{width:100%}}
+.option{transition:opacity .1s}
+body.moving .option{opacity:0}
+#bar i{overflow:visible}
+@media(min-width:861px){.tip{min-height:145px}}
+@media(max-width:860px){#backtrack{order:2}}
+#theme{line-height:1.35;font-family:inherit;font-weight:600;font-size:13px;border:1px solid #335168;color:var(--accent);border-radius:8px;cursor:pointer;background-color:#102337;padding:5px 8px;max-width:125px}
+#theme:focus-visible{outline:2px solid var(--accent)}
+body.moving #theme{pointer-events:auto}
+@media(max-width:540px){header{flex-wrap:wrap;row-gap:5px}header .brand{width:calc(100% - 166px)}header #routeBtn{order:-2;margin-left:auto}header #help{order:-1}header .brand{order:-3}#theme{font-size:12px;padding:3px 6px}header #count{display:block;font-size:10px;margin-right:auto}}
+</style></head><body><div id="cosmos" aria-hidden="true"><svg viewBox="0 0 1440 940" preserveAspectRatio="xMidYMid slice"><circle cx="1146" cy="11" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="1071" cy="308" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="472" cy="96" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="138" cy="345" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="424" cy="22" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1191" cy="570" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1392" cy="31" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="505" cy="191" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="401" cy="572" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="378" cy="730" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1373" cy="64" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1382" cy="184" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="276" cy="562" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="1310" cy="369" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1381" cy="35" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="1163" cy="690" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1135" cy="100" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1387" cy="368" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="396" cy="526" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="1022" cy="702" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="433" cy="185" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="957" cy="146" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="619" cy="144" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="19" cy="933" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1238" cy="849" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="333" cy="790" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="1186" cy="874" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="813" cy="249" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="989" cy="653" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="444" cy="58" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="336" cy="681" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1309" cy="733" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="79" cy="697" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="218" cy="521" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="525" cy="825" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1160" cy="827" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="475" cy="212" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="274" cy="550" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1147" cy="114" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="816" cy="732" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="486" cy="294" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1316" cy="82" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="92" cy="665" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="582" cy="922" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1153" cy="644" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="498" cy="727" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="920" cy="336" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="713" cy="781" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="629" cy="102" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="881" cy="855" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="630" cy="195" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="885" cy="84" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="589" cy="267" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="835" cy="887" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="808" cy="916" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="225" cy="802" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="922" cy="590" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="14" cy="794" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="347" cy="435" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="193" cy="926" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="894" cy="191" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="273" cy="574" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="13" cy="934" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="285" cy="759" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1428" cy="914" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="964" cy="901" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="53" cy="240" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="989" cy="65" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="661" cy="229" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1260" cy="761" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="211" cy="501" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="738" cy="689" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1090" cy="278" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="427" cy="191" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="310" cy="770" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="428" cy="681" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="804" cy="795" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1091" cy="497" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1142" cy="31" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="640" cy="372" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="154" cy="246" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="386" cy="34" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="527" cy="251" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="1063" cy="741" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="360" cy="427" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1106" cy="122" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="1325" cy="618" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="512" cy="74" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="690" cy="708" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="477" cy="548" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1260" cy="18" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="187" cy="824" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="261" cy="140" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1191" cy="439" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="780" cy="504" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1289" cy="298" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="83" cy="217" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1310" cy="858" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="636" cy="113" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="413" cy="797" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1122" cy="659" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1274" cy="808" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="874" cy="772" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1043" cy="923" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1287" cy="747" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="69" cy="830" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="666" cy="882" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="306" cy="732" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="2" cy="567" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="205" cy="612" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="253" cy="158" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="673" cy="9" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1028" cy="260" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1246" cy="255" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="396" cy="706" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="881" cy="607" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="154" cy="682" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="581" cy="11" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1270" cy="513" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1089" cy="148" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="274" cy="31" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="843" cy="759" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="918" cy="502" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="610" cy="872" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1034" cy="764" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1420" cy="713" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1217" cy="494" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="294" cy="735" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="923" cy="719" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="682" cy="640" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="854" cy="311" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1190" cy="252" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="517" cy="655" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1207" cy="581" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="695" cy="724" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="579" cy="541" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="688" cy="513" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="306" cy="492" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="155" cy="901" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1088" cy="877" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="651" cy="768" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="281" cy="296" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1312" cy="626" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="332" cy="287" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1121" cy="18" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="497" cy="484" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="217" cy="275" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1364" cy="765" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="557" cy="549" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="780" cy="384" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="808" cy="735" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="100" cy="589" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="608" cy="747" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="569" cy="885" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="177" cy="774" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1086" cy="722" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1386" cy="238" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1004" cy="417" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="931" cy="851" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="849" cy="521" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="724" cy="675" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="79" cy="333" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="830" cy="244" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="676" cy="920" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="230" cy="436" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1223" cy="198" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1427" cy="528" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1061" cy="760" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="1121" cy="861" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1143" cy="567" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="254" cy="657" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="603" cy="784" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1085" cy="343" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="593" cy="830" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="393" cy="229" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="617" cy="234" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="972" cy="489" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="1076" cy="912" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="290" cy="595" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="283" cy="146" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1347" cy="899" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="576" cy="132" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="573" cy="806" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="101" cy="161" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="308" cy="349" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="579" cy="669" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1257" cy="841" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="364" cy="76" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1145" cy="83" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="999" cy="808" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="1013" cy="95" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1144" cy="426" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="28" cy="635" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1307" cy="610" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="239" cy="939" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1351" cy="287" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="305" cy="19" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="717" cy="38" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="365" cy="35" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="247" cy="328" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="649" cy="918" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="182" cy="460" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="1065" cy="822" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="719" cy="884" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="165" cy="142" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="458" cy="162" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="732" cy="685" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="237" cy="158" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1244" cy="301" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="904" cy="375" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="78" cy="467" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1384" cy="263" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1315" cy="253" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="797" cy="600" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="148" cy="866" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1306" cy="451" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="999" cy="687" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="61" cy="1" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1119" cy="45" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1341" cy="379" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="946" cy="122" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1197" cy="115" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="159" cy="436" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1286" cy="691" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="558" cy="469" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="946" cy="896" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="862" cy="46" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1136" cy="651" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="998" cy="504" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1286" cy="27" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="308" cy="491" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="188" cy="498" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="146" cy="83" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="1139" cy="573" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1099" cy="96" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="788" cy="821" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="226" cy="304" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="132" cy="699" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="206" cy="829" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="524" cy="417" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="53" cy="553" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="528" cy="239" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="116" cy="687" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1176" cy="282" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="169" cy="272" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1264" cy="463" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="739" cy="897" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="559" cy="454" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1018" cy="493" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="13" cy="121" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="245" cy="248" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="276" cy="584" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="953" cy="6" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1100" cy="324" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="635" cy="331" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="418" cy="592" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="588" cy="904" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="370" cy="842" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="538" cy="750" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="19" cy="759" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="1347" cy="807" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="352" cy="546" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="355" cy="388" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="633" cy="713" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="134" cy="56" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="268" cy="911" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="515" cy="769" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="736" cy="624" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="510" cy="756" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1230" cy="587" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="691" cy="144" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="514" cy="107" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="711" cy="824" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="741" cy="294" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="673" cy="812" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="1309" cy="203" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1173" cy="496" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="660" cy="99" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1221" cy="57" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="663" cy="544" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="371" cy="503" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="938" cy="407" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1282" cy="308" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="700" cy="694" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="620" cy="279" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="277" cy="925" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="704" cy="626" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1048" cy="541" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="173" cy="161" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="142" cy="832" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="894" cy="853" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1068" cy="94" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="537" cy="141" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="577" cy="750" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="434" cy="776" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="16" cy="817" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="790" cy="223" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1150" cy="430" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="502" cy="465" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1192" cy="526" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="464" cy="16" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="312" cy="546" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="711" cy="606" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1289" cy="849" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="423" cy="868" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="338" cy="887" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="293" cy="795" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="951" cy="161" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="21" cy="166" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="189" cy="937" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="884" cy="125" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="759" cy="707" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="608" cy="226" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="674" cy="301" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="628" cy="29" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1329" cy="174" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1372" cy="271" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="0" cy="839" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="105" cy="83" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="46" cy="218" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="792" cy="392" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="699" cy="637" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="81" cy="763" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="492" cy="711" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="531" cy="285" r="0.9" fill="#bfeeff" opacity="0.24"/><g class="cloud"><circle cx="321" cy="190" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="907" cy="374" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1085" cy="535" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="175" cy="173" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="275" cy="163" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1074" cy="756" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="469" cy="416" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="417" cy="619" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="336" cy="432" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="431" cy="436" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="453" cy="918" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1246" cy="391" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="215" cy="762" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1285" cy="596" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1246" cy="203" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1096" cy="908" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="691" cy="224" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="696" cy="728" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="131" cy="808" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1305" cy="104" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="45" cy="324" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="212" cy="577" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="740" cy="234" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="341" cy="419" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="1288" cy="778" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="590" cy="540" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="119" cy="207" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="900" cy="378" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="936" cy="875" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="505" cy="194" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="466" cy="650" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1002" cy="668" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="37" cy="647" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="480" cy="280" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="431" cy="507" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="1149" cy="839" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="238" cy="132" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="445" cy="34" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1024" cy="811" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1105" cy="222" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="642" cy="19" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="763" cy="30" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="654" cy="428" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="343" cy="436" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="255" cy="29" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1424" cy="921" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1360" cy="373" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="525" cy="900" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="322" cy="187" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1146" cy="473" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1171" cy="538" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="415" cy="633" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1008" cy="785" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="1039" cy="83" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="964" cy="405" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="996" cy="543" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="50" cy="559" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="890" cy="931" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="141" cy="74" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1171" cy="920" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="174" cy="819" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="708" cy="43" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="908" cy="267" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="121" cy="910" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="961" cy="62" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="463" cy="489" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="206" cy="95" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="199" cy="287" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="192" cy="26" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="1336" cy="867" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="60" cy="308" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1323" cy="887" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="922" cy="330" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="925" cy="285" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="968" cy="669" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1430" cy="602" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="341" cy="688" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1357" cy="175" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1059" cy="76" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="957" cy="31" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1218" cy="635" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="1435" cy="552" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1072" cy="892" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="709" cy="61" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="363" cy="603" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="340" cy="221" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1358" cy="612" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1384" cy="138" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="197" cy="329" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="925" cy="343" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1030" cy="883" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="450" cy="540" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="246" cy="475" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1189" cy="856" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1136" cy="858" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="96" cy="5" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="342" cy="844" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="938" cy="903" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="7" cy="480" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="579" cy="851" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1007" cy="584" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1175" cy="696" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="459" cy="624" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="136" cy="711" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="851" cy="88" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="181" cy="596" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="783" cy="172" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1241" cy="506" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1285" cy="769" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="1215" cy="684" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1134" cy="624" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="888" cy="154" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1248" cy="286" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="1325" cy="860" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="682" cy="634" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="456" cy="309" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1329" cy="885" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="378" cy="189" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="486" cy="666" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="186" cy="600" r="0.6" fill="#bfeeff" opacity="0.24"/></g></svg><div id="horizon"></div></div>
+<main><header><div class="brand"><svg viewBox="0 0 42 36" fill="#ff994c"><path d="M1 34 12 3h7L8 34Zm12 0L24 3h7L20 34Zm12 0L36 3h6L31 34Z"/></svg><div>ТЕПЛОВОЙ <span>СЛЕД</span></div></div><span id="count"></span><select id="theme" title="Музыкальная тема" aria-label="Музыкальная тема"><option value="0">Орбита</option><option value="1">Сияние</option></select><button class="ghost" id="music" aria-label="Музыка"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 17V5L21 2V16H19V7L10 9V18H8Z"/><ellipse cx="6" cy="18" rx="4" ry="3"/><ellipse cx="17" cy="16" rx="4" ry="3"/></svg></button><button class="ghost" id="sound" aria-label="Звуки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9H6L11 5V19L6 15H3Z" fill="currentColor"/><path d="M15 8Q19 12 15 16M18 5Q25 12 18 19"/></svg></button><button class="ghost" id="routeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5L9 2L15 5L21 2V19L15 22L9 19L3 22ZM9 2V19M15 5V22"/></svg>Маршрут</button><button id="help" class="ghost">Как играть</button></header><nav id="levels" aria-label="Выбор отсека"></nav>
+<div class="layout"><div class="screen"><div id="frame">
+<svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="group" aria-label="Поле восемь на восемь. Ходите стрелками или нажимайте на соседние клетки.">
+<defs>
+<linearGradient id="floor" x2=".28" y2="1"><stop stop-color="#2a4459"/><stop offset="1" stop-color="#142839"/></linearGradient>
+<linearGradient id="steel" x2=".15" y2="1"><stop stop-color="#8199a9"/><stop offset=".25" stop-color="#506b80"/><stop offset="1" stop-color="#233c4e"/></linearGradient>
+<linearGradient id="white" x2=".4" y2="1"><stop stop-color="#ffffff"/><stop offset=".6" stop-color="#b2daed"/><stop offset="1" stop-color="#5a819f"/></linearGradient>
+<linearGradient id="glass" x2=".4" y2="1"><stop stop-color="#61edff"/><stop offset=".38" stop-color="#137daa"/><stop offset="1" stop-color="#02142b"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff5c3"/><stop offset=".48" stop-color="#ffc243"/><stop offset="1" stop-color="#e06e10"/></linearGradient>
+<radialGradient id="vignette"><stop offset=".5" stop-color="#020e1a" stop-opacity="0"/><stop offset="1" stop-color="#010917" stop-opacity=".42"/></radialGradient>
+<pattern id="caution" width="13" height="10" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)"><rect width="7" height="10" fill="#e99f44"/><rect x="7" width="6" height="10" fill="#172334"/></pattern>
+<pattern id="grate" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7" stroke="#061420" stroke-width="5"/><path d="M0 3H7" stroke="#577489"/></pattern>
+<pattern id="tiles" width="80" height="80" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="78" height="78" rx="4" fill="url(#floor)" stroke="#49657a" stroke-width="1"/><path d="M5 76V5H75" fill="none" stroke="#7ab5d1" opacity=".14"/><path d="M13 78H69M78 14V68" stroke="#051621" stroke-width="2"/><path d="M9 10h3m56 0h3M9 70h3m56 0h3" stroke="#0a1a2a" stroke-width="3"/><path d="M32 2h16M2 32v16" stroke="#8abbd4" opacity=".35" stroke-width="2"/></pattern>
+<filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<g id="crate">
+<rect x="2" y="5" width="76" height="74" rx="9" fill="#06101b"/><rect x="4" y="2" width="72" height="69" rx="7" stroke="#7f9cb2" stroke-width="2" fill="url(#steel)"/>
+<path d="M13 18 20 11H60L67 18V54L60 61H20L13 54Z" fill="#243949" stroke="#9eb3bd" stroke-width="2"/><path d="M16 14 64 58M64 14 16 58" stroke="#102333" stroke-width="12"/><path d="M16 14 64 58M64 14 16 58" stroke="url(#steel)" stroke-width="8"/>
+<rect x="31" y="27" width="18" height="18" rx="4" fill="#2b4051" stroke="#7993a1"/><path d="M36 36h8" stroke="#0f2437" stroke-width="3"/>
+<path d="M6 22V7H21M59 7H74V22M6 50V65H21M59 65H74V50" stroke="url(#steel)" stroke-width="6" fill="none"/><rect x="24" y="62" width="32" height="6" fill="url(#caution)"/>
+</g>
+<g id="player" stroke="#091828" stroke-width="2.7" stroke-linejoin="round"><ellipse cx="40" cy="68" rx="25" ry="8" fill="#030911" opacity=".6" stroke="none"/>
+<rect x="18" y="23" width="44" height="36" rx="7" fill="#ff8c30"/><rect x="23" y="48" width="14" height="22" rx="5" fill="url(#white)"/><rect x="43" y="48" width="14" height="22" rx="5" fill="url(#white)"/>
+<path d="M23 63h14v6H21Zm20 0h14l2 6H43Z" fill="#263e55"/><rect x="21" y="29" width="38" height="29" rx="10" fill="url(#white)"/>
+<rect x="29" y="41" width="22" height="13" rx="3" fill="#19344d"/><path d="M33 46h8m-8 4h5" stroke="#82f7ff"/><path d="M45 47h3" stroke="#ff9d47" stroke-width="5"/>
+<rect x="12" y="32" width="13" height="25" rx="6" fill="url(#white)" transform="rotate(10 18 42)"/><rect x="55" y="32" width="13" height="25" rx="6" fill="url(#white)" transform="rotate(-10 62 42)"/>
+<path d="M11 49l13 3M56 52l13-3" stroke="#ff8c30" stroke-width="5"/>
+<rect x="18" y="5" width="44" height="36" rx="17" fill="url(#white)"/><rect x="21" y="13" width="38" height="23" rx="11" fill="url(#glass)"/><path d="M27 21q2-5 12-5" stroke="#c1fcff" stroke-width="3" fill="none"/><path d="M46 31l7-7" stroke="#219cc4" stroke-width="2"/>
+<path d="M17 19v10m46-10v10" stroke="#65eaff" stroke-width="5"/></g>
+<g id="bot" stroke="#130f21" stroke-width="2.5"><ellipse cx="40" cy="62" rx="26" ry="8" fill="#02091a" opacity=".58" stroke="none"/>
+<g class="bob"><path d="M15 27 5 18v27l9 9 10-13 32 0 10 13 9-9V18L65 27Z" fill="url(#steel)"/><path d="M8 34v9l6 6M72 34v9l-6 6" fill="none" stroke="#ff5268" stroke-width="4" filter="url(#glow)"/>
+<path d="M13 35 25 17 40 14 55 17 67 35 56 50 40 57 24 50Z" fill="url(#white)"/><path d="M14 35 24 29H56L66 35 56 46H24Z" fill="#301e34"/>
+<circle cx="40" cy="36" r="15" fill="#0c1523" stroke="#344757"/><circle cx="40" cy="36" r="10" stroke="#ff657c" fill="#a71c43"/><circle cx="40" cy="36" r="6" fill="#ff435d" stroke="#ff5c75" filter="url(#glow)"/><circle cx="39" cy="35" r="3" fill="#fff1df" stroke="none"/></g></g>
+<g id="gate"><rect x="3" y="3" width="74" height="74" rx="9" fill="#512f1b" stroke="#ffbc51" stroke-width="2"/><path d="M10 65V20L21 9H59L70 20V65Z" fill="url(#gold)" stroke="#241a18" stroke-width="3"/><path d="M18 65V24L25 17H55L62 24V65Z" fill="#362521" stroke="#fff1b1" stroke-width="2"/><path d="M27 49 40 38 53 49M27 37 40 26 53 37" fill="none" stroke="#ffd774" stroke-width="5" filter="url(#glow)" class="pulse"/><rect x="9" y="55" width="62" height="19" rx="3" fill="#ffd471"/><text x="40" y="69" text-anchor="middle" fill="#381d10" font-family="Arial" font-weight="900" font-size="14">ШЛЮЗ</text></g>
+<g id="prints" fill="#ffb452"><path d="M24 24q-2-9 5-11t8 9v14H25Zm2 16h11v7H27ZM44 40q0-9 7-9t6 10l-2 14H44Zm0 19h11l-1 7H44Z"/></g>
+<g id="ice">
+<rect x="3" y="3" width="74" height="74" rx="6" fill="#11548a" stroke="#90d5ff" stroke-width="2"/>
+<path d="M7 17H74M6 38H73M7 60H73" stroke="#c3f6ff" stroke-width="3" stroke-dasharray="14 5 5 6 8 7" opacity=".58" class="squall"/>
+<g stroke="#c4fcff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+<path id="spoke" d="M40 11V69M32 17L40 25 48 17M32 63L40 55 48 63"/><use href="#spoke" transform="rotate(60 40 40)"/><use href="#spoke" transform="rotate(120 40 40)"/></g>
+</g>
+<g id="core"><rect x="3" y="3" width="74" height="74" rx="9" fill="#382419" stroke="#ffba57" stroke-width="3"/><circle cx="40" cy="33" r="25" fill="#81461b" stroke="#ffcc57" stroke-width="4" stroke-dasharray="9 3"/><circle cx="40" cy="33" r="18" fill="#ff892b" filter="url(#glow)" class="pulse"/><path d="M43 14 28 36H39L36 51 53 29H41Z" fill="#fff9cd"/><rect x="3" y="57" width="74" height="18" fill="#ffd675"/><text x="40" y="70" text-anchor="middle" fill="#372414" font-size="13" font-family="Arial" font-weight="bold">РЕАКТОР</text></g>
+<linearGradient id="fuel" x2=".95" y2=".25"><stop stop-color="#128c72"/><stop offset=".35" stop-color="#9cffe0"/><stop offset="1" stop-color="#1dcc88"/></linearGradient>
+<radialGradient id="aura"><stop stop-color="#4cffb5" stop-opacity=".48"/><stop offset="1" stop-color="#4cffb5" stop-opacity="0"/></radialGradient>
+<g id="can"><circle cx="40" cy="40" r="44" fill="url(#aura)" class="pulse"/>
+<ellipse cx="40" cy="64" rx="24" ry="6" fill="#051722"/><path d="M37 24V12H53L59 19V28M22 23V15H32V21" fill="none" stroke="#adfce1" stroke-width="5" stroke-linejoin="round"/>
+<path d="M16 28L24 20H51L63 30V57L57 63H22L16 57Z" fill="url(#fuel)" stroke="#0d2731" stroke-width="3"/><path d="M19 30L26 23H50L60 31" fill="none" stroke="#c6ffed" stroke-width="2"/><path d="M23 32L29 28H50L56 34V51L50 56H29L23 51Z" fill="#085044"/>
+<path d="M42 29Q44 37 49 41C57 54 28 59 30 44Q31 39 36 36L36 42Q41 38 42 29" fill="#9affcf"/><path d="M24 13H31" stroke="#12393c" stroke-width="2"/><rect x="17" y="55" width="46" height="19" rx="5" fill="#84ffcb"/><text x="40" y="70" font-family="Arial" font-weight="900" font-size="17" text-anchor="middle" fill="#083527">+60</text></g>
+<g id="tape" stroke="#ffb5eb" stroke-width="2.5" stroke-linejoin="round">
+<rect x="17" y="18" width="46" height="44" rx="7" fill="#321b46"/><path d="M23 26H57V45H23Z" fill="#713961" stroke="none"/>
+<g fill="#ffc9f1" stroke="none"><circle cx="30" cy="35" r="5"/><circle cx="50" cy="35" r="5"/></g>
+<path d="M26 61L30 51H50L54 61M22 23H58" fill="none"/><circle cx="40" cy="35" r="3" stroke="none" fill="#fff" class="pulse"/></g>
+<g id="card"><g transform="rotate(-16 40 40)"><rect x="12" y="20" width="56" height="41" rx="6" fill="#123572" stroke="#93c6ff" stroke-width="3"/><path d="M13 29H67" stroke="#84aeff" stroke-width="6"/><path d="M35 45H55V50M48 45V49" fill="none" stroke="white" stroke-width="4"/><circle cx="29" cy="45" r="7" fill="none" stroke="white" stroke-width="4"/></g></g>
+<g id="lift"><rect x="3" y="3" width="74" height="74" rx="8" fill="#2a1b50" stroke="#bf8dff" stroke-width="2"/><ellipse cx="40" cy="50" rx="29" ry="15" fill="#6a39b8" stroke="#bb90ff" stroke-width="3"/><ellipse cx="40" cy="38" rx="26" ry="12" fill="#38246c" stroke="#ceadff" stroke-width="3"/><g class="bob"><path d="M29 32L40 23L51 32M29 23L40 14L51 23" stroke="#ead8ff" stroke-width="4" fill="none" filter="url(#glow)"/></g></g>
+<g id="lock"><path d="M31 39V30A9 9 0 0 1 49 30V39" stroke="#fff" stroke-width="5" fill="none"/><rect x="23" y="35" width="34" height="24" rx="4" fill="#214186" stroke="#9ad1ff" stroke-width="2"/><path d="M40 43V51" stroke="white" stroke-width="5"/></g>
+<radialGradient id="warmHalo"><stop stop-color="#ffbf51" stop-opacity=".48"/><stop offset="1" stop-color="#ff9521" stop-opacity="0"/></radialGradient>
+<radialGradient id="coldHalo"><stop stop-color="#8cffff" stop-opacity=".49"/><stop offset="1" stop-color="#3fb4fc" stop-opacity="0"/></radialGradient>
+<radialGradient id="redHalo"><stop stop-color="#ff3460" stop-opacity=".8"/><stop offset="1" stop-color="#ff2357" stop-opacity="0"/></radialGradient>
+<g id="exitLight"><circle cx="40" cy="40" r="87" fill="url(#warmHalo)" class="pulse"/></g>
+<g id="suitLight"><circle cx="40" cy="40" r="64" fill="url(#coldHalo)"/><ellipse cx="40" cy="69" rx="33" ry="8" fill="#060d17" opacity=".39"/></g>
+<g id="sensor"><circle cx="40" cy="40" r="57" fill="url(#redHalo)"/><path d="M17 56Q40 77 63 56" stroke="#fd6277" stroke-width="2" fill="none" opacity=".78" class="pulse"/></g>
+<g id="beam"><rect x="3" y="3" width="74" height="74" rx="7" stroke="#b04055" fill="#411628"/><path d="M8 28H72M8 51H72" stroke="#ff4c74" stroke-width="6" filter="url(#glow)"/><path d="M8 28H72M8 51H72" stroke="white" stroke-width="2"/></g>
+<g id="edging"><path d="M7 20V8H20M60 8H73V20" fill="none" stroke="#bfdfff" stroke-width="2" opacity=".68"/><path d="M7 49V66H20M60 66H73V50" stroke="#0a1727" fill="none" stroke-width="3"/><path d="M12 12h3m50 0h3m-56 49h3m50 0h3" stroke="#1b2435" stroke-width="3"/><path d="M30 7H49" stroke="#c7edff" opacity=".6" stroke-width="2"/></g>
+</defs>
+<g id="station"></g><g id="foot"></g><g id="play"></g><g id="spark"></g><g id="frost"><circle cx="186" cy="154" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="447" cy="147" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="605" cy="328" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="125" cy="196" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="538" cy="574" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="500" cy="627" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="493" cy="214" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="617" cy="526" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="428" cy="132" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="458" cy="600" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="41" cy="567" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="639" cy="447" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="534" cy="326" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="533" cy="39" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="186" cy="400" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="614" cy="81" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="469" cy="455" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="217" cy="621" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="482" cy="234" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="246" cy="427" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="11" cy="408" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="378" cy="406" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="449" cy="21" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="422" cy="617" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="428" cy="499" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="585" cy="243" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="13" cy="182" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="633" cy="34" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="53" cy="626" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="467" cy="385" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="224" cy="557" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="497" cy="78" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="577" cy="359" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="16" cy="575" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="181" cy="536" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="426" cy="474" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="163" cy="124" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="634" cy="621" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="628" cy="55" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="194" cy="503" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="66" cy="105" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="118" cy="454" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="217" cy="605" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="199" cy="374" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="470" cy="344" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="45" cy="98" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="601" cy="57" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="482" cy="394" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="350" cy="301" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="377" cy="445" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="164" cy="466" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="263" cy="312" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="327" cy="627" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="134" cy="423" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="413" cy="465" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="638" cy="411" r="0.6" fill="#bfeeff" opacity="0.24"/></g>
+</svg>
+<span hidden id="toast"></span><div id="result" role="status" hidden><div class="box"><div class="kicker" id="score"></div><h2 id="outcome"></h2><p id="reason"></p><p id="logLine"></p><button id="next">Следующий отсек</button><div class="controls"><button id="retry">Ещё раз</button><button id="rewind">Отменить ход</button></div></div></div>
+</div>
+<div class="legend"><span><i class="dot" style="--c:#73ebff"></i>Вы</span><span><i class="dot" id="droneKey"></i><b id="model">Дрон</b></span><span><i class="dot" style="--c:#ff9238"></i>Ваш след</span><span id="liftKey" hidden><svg viewBox="0 0 80 80"><use href="#lift"/></svg>Лифт</span><span id="hazard" hidden>Луч — стоп <i>··· проход</i></span><span id="coldKey" hidden>❄ Поток</span><span><i class="dot" style="--c:#ffd675"></i><b id="goalKey">Шлюз</b></span></div></div>
+<aside>
+<div class="intro"><div class="row"><div class="kicker" id="subtitle"></div><div class="mono" id="turn"></div></div>
+<h1 id="area">Крио-4</h1><p id="goal" class="goal">Дойдите до <b class="gold">жёлтого шлюза</b>, пока не кончилось тепло. Не дайте дрону себя поймать.</p></div>
+<div class="meter"><div class="row"><span>Тепло костюма</span><span id="record"></span><strong id="heat"></strong></div><div class="bar" id="bar"></div><div class="cost" id="fees"></div><div id="target"></div></div>
+<div id="gear"><span id="supply"></span><span id="logNum"></span><span id="access"></span></div><button hidden id="backtrack"></button><section class="tip" aria-live="polite"><strong id="title"></strong><p id="info"></p><div class="row"><button id="hint">К выходу</button><button id="warm">С запасом</button><button id="logHint">За записью</button></div></section>
+<div class="controls"><button id="lure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M7 6a8 8 0 0 0 0 12M17 6a8 8 0 0 1 0 12M4 3a12 12 0 0 0 0 18M20 3a12 12 0 0 1 0 18"/></svg><span id="baitText">Приманка</span></button><button id="wait">Ⅱ &nbsp;Ждать</button>
+</div><div class="controls"><button class="ghost" id="undo">↶ &nbsp;Отмена (1)</button><button class="ghost" id="reset">↻ &nbsp;Повтор отсека</button></div>
+<div class="keys">Шаг • мышь или &nbsp;<kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></div>
+</aside></div></main>
+<dialog id="rules"><button class="x" data-close aria-label="Закрыть">×</button><div class="kicker">Памятка техника</div><h2>Как играть</h2>
+<p>Станция замерзает. Пройдите 20 отсеков и доставьте топливо в реактор. Белая риска на шкале показывает, сколько тепла нужно сохранить после шага в шлюз. При нехватке тепла можно сразу отменить ход или переиграть отсек.</p>
+<p>Для финала со всеми записями ориентируйтесь на второй порог, если он указан. Запас переходит между отсеками без изменений. Музыка и эффекты включаются после первого действия. Вверху можно выбрать «Орбиту» или «Сияние» и отдельно отключить музыку и эффекты.</p>
+<p><b>Ходите на одну клетку</b> по горизонтали или вертикали мышью, касанием или стрелками. Шаг и ожидание стоят 10%. Красная рамка предупреждает о гибели.</p>
+<p><b>За вами летит дрон.</b> Красная стрелка показывает его ответ на ожидание. Наведите курсор на клетку, чтобы увидеть его ответ на ваш ход. Дрон летит к приманке, затем ищет вас по соседству, затем идёт по свежим следам. Даже самый бледный след ещё заметен дрону. Он исчезнет только после хода дрона. Следопыт чувствует след за две клетки.</p>
+<p><b>Приманка</b> стоит 30% и удерживает дрона три хода, включая бросок. Выберите клетку рядом с ним. В каждом отсеке есть одна приманка и одна отмена хода.</p>
+<p><b>Три подсказки.</b> «К выходу» ищет короткий путь. «С запасом» учитывает и длину пути, и остаток тепла. «За записью» ведёт через кассету к выходу. Белая рамка показывает следующий ход.</p>
+<div id="items"></div>
+<p><b>Тепло переходит целиком.</b> В шлюзе нет подзарядки. Если замёрзнете, можно повторить отсек с тем же запасом на входе. В «Маршруте» можно вернуться к любому пройденному отсеку.</p>
+<p>Стрелки или WASD — ход или направление броска. B — приманка, H — подсказка, Z — отмена, R — повтор отсека.</p>
+<button data-close>Вернуться к игре</button></dialog>
+<dialog id="route"><button data-close class="x" aria-label="Закрыть">×</button><div class="kicker">Операция «Маяк»</div><h2>Маршрут</h2>
+<p id="summary"></p><div id="chapters"></div><p id="saveStatus"></p><button id="fresh">Начать новую кампанию</button></dialog>
+<dialog id="confirm"><div class="kicker">Точка возврата</div><h2 id="question"></h2><p id="warning"></p><div class="controls"><button data-close>Отмена</button><button id="yes">Начать</button></div></dialog>
+<script>
+const acts=['Стыковочный узел','Затопленный сектор','Узел связи','Силовое кольцо','Сердце станции'];
+const levels=[
+ {name:'Крио-4',label:'Пробуждение',goal:'Доберитесь до жёлтого шлюза. Дрон идёт по следу. Если остановитесь, он вас догонит.',
+ intro:['Первый шаг — вниз','Нажмите на стрелку под техником, затем идите вправо к канистре. Можно и сразу отвлечь дрона приманкой.'],
+ log:'Диспетчер разбудил меня в 03:17. Реактор заглох. Остальных оставили в криосне.',
+ grid:['...#..#.','.#.##...','...#.E..','.#.#.A#.','..#.C..#','..PD..#.','.#.C#...','...#..#.'],route:[36,35,43,44]},
+ {name:'Караул',label:'Часовой',goal:'Часовой сторожит прямой проход. Отвлеките его или обойдите пост снизу.',
+ intro:['Остаток с прошлого уровня','Для прямого пути с приманкой нужно 90% тепла. Если у вас меньше, идите налево и вниз через склад.'],
+ log:'Инженер приказал дронам искать тепло. Теперь они охраняют даже пустые шлюзы.',
+ grid:['..##...#','.#...#..','...#.#..','##...###','.P.D..E#','.#.#C#..','C..AC.C.','.#...#..'],route:[35],kind:'guard'},
+ {name:'Белый шум',label:'Криовентиляция',goal:'Поток воздуха смоет тепловой след за 20%. В обход можно забрать запись.',
+ intro:['Дрон уже рядом','Канистра внизу, рядом с записью. Можно пройти прямо через снежинку или свернуть за теплом.'],
+ log:'В наушниках треск. Под ним едва слышен голос сестры. Она зовёт из жилого модуля.',
+ grid:['#..#.##.','...#....','.#.#..E.','...#C#..','.DP.~.C.','.#.CA#..','...#....','.#...#..'],route:[33,32,24,25]},
+ {name:'Манёвр',label:'Следопыт',goal:'Уведите фиолетового следопыта с поста у шлюза. Он чувствует след за две клетки.',
+ intro:['Ложный след','Шагните к дрону и отступите. Он свернёт к вашему следу и освободит проход. Или бросьте приманку.'],
+ log:'Нашёл журнал смены. В жилом модуле ещё двенадцать человек. Их капсулы зависят от реактора.',
+ grid:['#..##...','..#...#.','..#..#..','....DE..','.#..#.#.','..#C.CA.','..P..#..','#..#...#'],route:[28],kind:'tracker'},
+ {name:'Допуск',label:'Карта доступа',goal:'Подберите синюю карту, чтобы открыть шлюз. Дрон патрулирует верхнюю галерею.',
+ intro:['Сначала за картой','Подойдите к синей карте с ключом. Доступ сохранится до выхода из этого отсека.'],
+ log:'Главный лифт отключён. На обратной стороне пропуска кто-то нацарапал номер обходной шахты.',
+ grid:['##.....#','...#..E#','.D.CA#..','...##.C.','.#...K#.','...C#...','#.P...#.','##...#..'],route:[17,18,10,9]},
+ {name:'Шахта',label:'Парный лифт',goal:'Две фиолетовые платформы связаны лифтом. Дрону придётся лететь в обход.',
+ intro:['Поездка за один шаг','Шагните на платформу с кольцами. За 10% тепла вы окажетесь на другой стороне и сбросите след.'],
+ log:'Сверху льётся вода. Там уже тает обшивка. Значит, где-то ещё есть тепло.',
+ grid:['..#C...#','.E..#..#','.#.O#A..','....#C.#','##.##...','..D.#.P.','..#....O','#...#...'],route:[42,43,51,59,58,57,49,41]},
+ {name:'Водосброс',label:'Холодные трубы',goal:'Карта за потоком. Можно обойти трубы через склад с канистрами.',
+ intro:['Цена короткого пути','На льду след исчезает. Прежде чем срезать путь, проверьте, где окажется следопыт.'],
+ log:'Насосы работают от резерва. Переключил их на охлаждение ядра. Обратно дороги нет.',
+ grid:['#...E.##','.C#.C...','.A#.#.D.','.C.~K...','.#.#~.#.','....C...','.#P.#..#','#...#...'],route:[22,23,31,30],kind:'tracker'},
+ {name:'Переправа',label:'Два берега',goal:'Заберите карту в левом крыле и решите, каким путём вернуться к шлюзу.',
+ intro:['Лифт работает в обе стороны','Сойдите с платформы, потом снова наступите на неё. Если дрон займёт вторую площадку, лифт заблокируется.'],
+ log:'До меня здесь уже был техник. Он оставил канистры и просьбу включить передатчик.',
+ grid:['.#...#..','.A.C..E.','..D..#..','#K..#OC.','..#.#.##','.OC.#...','..#..P..','#...##..'],route:[18,19,27,26]},
+ {name:'Антенна',label:'Радиомаяк',goal:'Выйдите к антенне в конце галереи. Часовой не пропустит вас по прямой.',
+ intro:['Узкая горловина','Заметьте, где у дрона боковой проход. Если тепла мало, ищите дорогу через склад.'],
+ log:'Передатчик жив. Координаты стёрты. У каждой записи есть метка времени, по ним можно восстановить сигнал.',
+ grid:['#..##...','..A.C.#.','.#.##...','P..CD..E','.#.#.##.','.C..~..C','..#...#.','##..#...'],route:[28],kind:'guard'},
+ {name:'Магистраль',label:'Слепая зона',goal:'Заберите карту у труб. Следопыт контролирует дальний конец лифта.',
+ intro:['Проверьте выход из лифта','Красная рамка предупреждает о гибели. Отвлеките дрона или переждите его патруль.'],
+ log:'На связь вышел грузовой буксир. У них хватает воздуха на всех, но станцию скрывает метель.',
+ grid:['#.E...##','.C#.C...','.O.D#~A.','..#...C.','##.~##..','..CK..#.','...#..PO','#...#...'],route:[19,27,28,29,21,13,12,11],kind:'tracker'},
+ {name:'Блокировка',label:'Аварийный контур',goal:'Возьмите карту на нижней палубе и проскользните к шлюзу мимо следопыта.',
+ intro:['Оставьте путь к отступлению','Подумайте, где взять тепло после карты. Можно выманить дрона следом и сохранить приманку.'],
+ log:'На панели два рычага. Первый питает капсулы. Второй даёт один короткий импульс для передачи координат.',
+ grid:['..#...E#','.P..#.C.','..#..D..','#.#~.#..','..CC..#.','.#..#..A','..K..C..','#..#..##'],route:[21],kind:'tracker'},
+ {name:'Разряд',label:'Импульсные ворота',goal:'Пересеките лазерный барьер. Лучи включаются через ход и пробивают костюм.',
+ intro:['Поймайте паузу','Красные лучи опасны на ближайшем ходу. Бирюзовый пунктир означает, что можно идти. Уходите сразу.'],
+ log:'Мигает аварийная сеть. Раз в две секунды она сбрасывает нагрузку. Этой паузы хватит, чтобы проскочить.',
+ grid:['##..#..#','..D.#.E.','.#..XC#.','...C#...','.#..#.#.','.P..x.A.','..#.#C..','#...##..'],route:[10,11,19,18]},
+ {name:'Кольцо',label:'Два обхода',goal:'Доберитесь до карты. У часового можно срезать путь, если точно рассчитать бросок.',
+ intro:['Пост на развилке','Часовой реагирует на тепло даже сквозь луч. Дождитесь паузы в стороне от него.'],
+ log:'С панели сняли предохранитель. Провода тянутся в грузовой отсек. Кто-то пытался разбудить экипаж вручную.',
+ grid:['..##..E#','.AC.X.C.','.#.#.#..','..xD..#.','#.C#K..#','..C..#..','.P.#..C.','##...#..'],route:[27],kind:'guard'},
+ {name:'Резонанс',label:'Переход',goal:'Проберитесь через грузовой отсек. Лифт ведёт к лучам у самого шлюза.',
+ intro:['По следу','Следопыт помнит следы за две клетки. Используйте лифт или поток, чтобы оторваться.'],
+ log:'В трюме двенадцать пустых скафандров. На каждом короткое имя. Нашёл свой и забрал из него батарею.',
+ grid:['.#...#..','.E.XO.#.','.#C#..A.','..~#D.C.','##..x.#.','..C#....','.O..#.P.','#..C..#.'],route:[28,29,37,36],kind:'tracker'},
+ {name:'Турбина',label:'Внешний контур',goal:'Заберите пропуск и вернитесь к выходу по одному из двух мостов.',
+ intro:['Проверьте фазу','Лучи на мостах работают в противофазе. Найдите место для ожидания до того, как дрон возьмёт след.'],
+ log:'Турбина пошла. В иллюминаторе впервые за смену вижу огни буксира. До нас осталось триста метров.',
+ grid:['..#.#...','.P..#..K','..#.xCC.','#...#.#.','..D.#..A','.#.CXC#.','.E..#...','#..###..'],route:[34,35,27,26]},
+ {name:'Затмение',label:'Резервная сеть',goal:'Пересеките тёмный сектор и найдите обход поста. Сберегите тепло для обратного пути.',
+ intro:['Пост в центре','Выманите следопыта с перекрёстка. Кассета лежит за нижним рядом лучей.'],
+ log:'Огни исчезли. Корпус станции закрыл антенну от буксира. Пришлось перевести связь на внутреннюю сеть.',
+ grid:['##...#..','.E.C#..P','.#.X..#.','..#D#C..','.C..x.#.','.#C#..C.','..KA.#..','#..#...#'],route:[27],kind:'tracker'},
+ {name:'Обратная тяга',label:'Сервисный ход',goal:'Достаньте карту внизу и пройдите через боковую шахту к шлюзу.',
+ intro:['Разрыв следа','Входы в лифт доступны с двух сторон. Уходя от преследования, проверьте, где окажется дрон.'],
+ log:'Включил вытяжку. Из решётки выпал жетон моей сестры. Похоже, она добралась до пульта раньше меня.',
+ grid:['...#..E.','.O.#C#..','..C.X.D#','.#.#.A..','P..#.#C.','.#C..#..','..K.x.O.','#..#..#.'],route:[22,30,29,21],kind:'tracker'},
+ {name:'Криобанк',label:'Капсулы экипажа',goal:'Откройте блок капсул. Между рядами лазеров есть одна безопасная полоса.',
+ intro:['Последний дозор','Лучи не мешают дрону. Приманка удержит его три хода. Оставьте запас для рывка к шлюзу.'],
+ log:'Капсулы отвечают одна за другой. Двенадцать слабых сигналов. Сестра спит в крайней слева.',
+ grid:['..#.E..#','.#..C#..','#.X##.x#','.C..D..A','..#..#C.','#x.##X.#','.P...CK.','..#..#..'],route:[28,27,35,36],kind:'tracker'},
+ {name:'Предкамера',label:'Шлюз ядра',goal:'Пройдите последнюю линию обороны. Дальше только реактор.',
+ intro:['Сохраните тепло','Ищите канистру ближе к концу пути. Слишком ранняя заправка может оставить вас без тепла у реактора.'],
+ log:'Осталось открыть створки ядра. Передатчик ждёт последнюю метку. Слышу, как по ту сторону двери щёлкает реле.',
+ grid:['.#..O.#.','.K.C#.P.','..#x....','#C..D..#','..#.#.X.','.A.C~.CC','.#X.#.#.','O...C.E.'],route:[28,29,21,20],kind:'tracker'},
+ {name:'Реактор',label:'Последний импульс',goal:'Найдите карту и доставьте топливо в реактор. Сохраните как можно больше тепла.',
+ intro:['Станция на резерве','Лифт ведёт к ядру. Решите, стоит ли забирать последнюю запись, пока дрон в патруле.'],
+ log:'Нашёл последнюю метку. Для передачи координат маяку нужны записи из всех двадцати отсеков.',
+ grid:['..#..#..','.#.A.C..','..X##.#.','.#E.O.#.','.#~C#.D.','..C#.P#.','.#Kx....','O..#..#.'],route:[29,21,13,14,15,23,31,39,38,37],kind:'tracker'}
+];
+let level,area,map,exit,home,adj,cans,portal,archive,key,moves;
+const X=i=>i%8,Y=i=>Math.floor(i/8),dist=(a,b)=>Math.abs(X(a)-X(b))+Math.abs(Y(a)-Y(b));
+const cells=Array.from({length:64},(_,i)=>i),near=i=>adj[i];
+function configure(n){
+ level=n;area=levels[n];map=area.grid.join('');exit=map.indexOf('E');home=map.indexOf('P');
+ key=map.indexOf('K');archive=map.indexOf('A');
+ cans=cells.filter(i=>map[i]==='C');portal=cells.filter(i=>map[i]==='O');
+ adj=cells.map(i=>[i-8,i+1,i+8,i-1].filter(j=>j>=0&&j<64&&dist(i,j)===1&&map[j]!=='#'));
+ // Lower bounds on remaining steps, ignoring drones and locks.
+ moves=cells.map(i=>{
+   const d=cells.map(()=>Infinity),q=[i];d[i]=0;
+   for(const v of q)for(const j of near(v)){const w=land(j);if(!isFinite(d[w])){d[w]=d[v]+1;q.push(w)}}
+   return d
+ });
+}
+const land=i=>map[i]==='O'?portal.find(j=>j!==i):i;
+configure(0);
+const initial=(heat=100)=>({p:home,d:map.indexOf('D'),heat,turn:0,trail:[],bait:null,used:false,end:'',reason:'',last:null,taken:0,log:false,access:key<0,gain:0});
+const full=(s,i)=>map[i]==='C'&&!(s.taken&(1<<cans.indexOf(i)));
+const targets=s=>near(s.d).filter(i=>i!==s.p&&i!==exit&&map[i]!=='~');
+function options(s){
+ if(s.end)return [];
+ const a=near(s.p).filter(i=>i!==s.d&&land(i)!==s.d&&(i!==exit||s.access)).map(i=>({i,type:'walk'}));
+ if(!s.used&&s.heat>30)targets(s).forEach(i=>a.push({i,type:'lure'}));
+ a.push({i:s.p,type:'wait'});return a;
+}
+function drone(s) {
+ const ns=near(s.d);
+ if(s.bait&&dist(s.d,s.bait.i)<=1)return [s.bait.i,'bait'];
+ if(ns.includes(s.p))return [s.p,'capture'];
+ for(const u of s.trail)if(ns.includes(u.i))return [u.i,'track'];
+ if(area.kind==='tracker')for(const u of s.trail){
+  if(u.i===s.d)continue;
+  const first=ns.find(i=>near(i).includes(u.i));
+  if(first!=null)return [first,'scent'];
+ }
+ const route=area.route,idx=route.indexOf(s.d);
+ if(idx!==-1)return [route[(idx+1)%route.length],'patrol'];
+ const queue=[[s.d,null]], seen=new Set([s.d]);
+ for(let [v,first] of queue){if(route.includes(v))return [first,'patrol'];for(let w of near(v))if(!seen.has(w)){seen.add(w);queue.push([w,first??w])}}
+ return [s.d,'patrol'];
+}
+const laser=(i,n)=>map[i]===(n%2?'X':'x');
+function step(s,a){
+ const lure=a.type==='lure', walk=a.type==='walk',ice=walk&&map[a.i]==='~',lift=walk&&map[a.i]==='O';
+ const p=walk?land(a.i):s.p,grab=walk&&full(s,p);
+ const heat=s.heat-(lure?30:ice?20:10),gain=grab?Math.min(60,100-heat):0;
+ const t={...s,p,turn:s.turn+1,heat:Math.max(0,heat+gain),gain,used:s.used||lure,last:a,
+  taken:grab?s.taken|(1<<cans.indexOf(p)):s.taken,access:s.access||p===key,log:s.log||p===archive};
+ // Keep even the faintest print available to this turn's drone.
+ t.trail=s.trail.filter(u=>u.i!==t.p&&(!walk||u.i!==s.p));
+ if(ice||lift)t.trail=[];
+ else if(walk&&map[s.p]!=='~')t.trail.unshift({i:s.p,life:4,dir:t.p-s.p});
+ if(lure)t.bait={i:a.i,life:3};
+ else if(s.bait)t.bait=s.bait.life>1?{...s.bait,life:s.bait.life-1}:null;
+ [t.d,t.reason]=drone(t);
+ // A new print starts with three visible turns after this response.
+ t.trail=t.trail.filter(u=>u.life>1).map(u=>({...u,life:u.life-1}));
+ t.end=t.heat<=0?'cold':laser(t.p,t.turn)?'laser':t.d===t.p?'caught':t.p===exit&&t.access?'win':'';
+ return t;
+}
+function lower(s,logs){
+ const d=moves[s.p];
+ if(logs&&!s.log){
+  if(!s.access)return Math.min(d[key]+moves[key][archive]+moves[archive][exit],d[archive]+moves[archive][key]+moves[key][exit]);
+  return d[archive]+moves[archive][exit];
+ }
+ return s.access?d[exit]:d[key]+moves[key][exit]
+}
+// Find a route accounting for single-use supplies, capping, portals and optional log.
+function solve(s,logs=false,save=false,minimum=10){
+ const buckets=[],seen=new Map();
+ let high=0;
+ function add(u,path){
+  if(u.end&&u.end!=='win'||u.end&&logs&&!u.log)return;
+  const left=lower(u,logs),reserve=u.heat+(u.end?0:60*cans.filter(i=>full(u,i)).length);
+  if(reserve<left*10+minimum)return;
+  const f=path.length+left+(save?Math.max(0,100-reserve+left*10)/10:0);
+  (buckets[f]??=[]).push([u,path]);high=Math.max(high,f);
+ }
+ add(s,[]);
+ for(let f=0;f<=high;f++)for(const [u,path] of buckets[f]||[]){
+  if(u.end==='win')return path;
+  const k=[u.turn%2,u.p,u.d,u.bait?.i,u.bait?.life,+u.used,u.taken,+u.access,+(logs&&u.log),...u.trail.map(v=>v.i*4+v.life)].join(',');
+  if(seen.get(k)>=u.heat)continue;seen.set(k,u.heat);
+  for(const a of options(u))add(step(u,a),[...path,a]);
+ }
+ return null
+}
+const needs=[20,30,20,20,20,30,30,40,40,40,40,40,30,40,60,40,30,40,50,50,10],storyNeeds=[20,30,20,50,60,30,30,40,60,40,40,40,40,50,60,40,60,60,50,50,10],localNeeds=[20,30,20,20,20,30,30,40,40,30,40,40,30,40,60,40,30,40,50,50,10];
+const $=id=>document.getElementById(id);
+const storageKey='thermal-trail-mayak-2';
+let historyRun=[],startHeat=100,s=initial(),prev=null,canUndo=true,aim=false,advice=null,msg=null,hover=null,savedOK=true,records={};
+const final=()=>level===levels.length-1;
+const pad=n=>String(n).padStart(2,'0');
+const countLogs=()=>historyRun.filter(r=>r.log).length+Number(s.log);
+const countCans=u=>u.taken.toString(2).split('1').length-1;
+const totalTurns=()=>historyRun.reduce((sum,r)=>sum+r.turn,s.turn);
+const icon=id=>'<svg aria-hidden="true" viewBox="0 0 80 80"><use href="#'+id+'"/></svg>';
+try{
+ const data=JSON.parse(localStorage.getItem(storageKey));
+ if(data&&Array.isArray(data.run)&&levels[data.run.length]&&data.state&&data.state.heat>=0){
+  historyRun=data.run;configure(historyRun.length);startHeat=historyRun.at(-1)?.heat??100;
+  records=data.records||{};s=data.state;prev=data.prev;canUndo=data.undo;
+ }
+}catch{savedOK=false}
+function persist(){
+ try{localStorage.setItem(storageKey,JSON.stringify({run:historyRun,state:s,prev,undo:canUndo,records}));savedOK=true}
+ catch{savedOK=false}
+}
+function menu(){
+ const won=s.end==='win'&&s.heat>=needs[level+1],act=Math.floor(level/4);
+ document.body.dataset.act=act;
+ const colors=[['#2a4459','#142839'],['#255055','#102e36'],['#38435c','#191f3a'],['#4a3958','#271b35'],['#564149','#261c2b']][act];
+ $('floor').children[0].setAttribute('stop-color',colors[0]);$('floor').children[1].setAttribute('stop-color',colors[1]);
+ $('levels').innerHTML=levels.map((a,i)=>'<button data-level="'+i+'" title="'+pad(i+1)+' · '+a.name+'" aria-label="Отсек '+(i+1)+' '+a.name+'" '+(level===i?'aria-current="step"':'')+(i>level?' disabled':'')+' class="'+(i<level||i===level&&won?'done':'')+'"><b>'+(i<level?'✓':pad(i+1))+'</b></button>').join('');
+ $('count').textContent='МАЯК   /   '+pad(level+1)+' из 20';
+ $('subtitle').textContent=pad(level+1)+' / '+acts[act];
+ $('area').textContent=area.name;
+ document.title=area.name+' · Тепловой след';
+ $('goal').innerHTML=area.goal.replace('жёлтого шлюза','<b class="gold">жёлтого шлюза</b>').replace('в реактор','в <b class="gold">реактор</b>');
+ $('model').textContent=area.kind==='tracker'?'Следопыт':area.kind==='guard'?'Часовой':'Дрон';
+ $('droneKey').className='dot '+(area.kind||'');
+ $('coldKey').hidden=!map.includes('~');$('liftKey').hidden=!portal.length;
+ $('goalKey').textContent=final()?'Реактор':'Шлюз';
+ $('fees').textContent='Шаг −10%  ·  Приманка −30%'+(map.includes('~')?'  ·  Поток −20%':'  ·  В шлюзе +0%');
+ $('hazard').hidden=!/[xX]/.test(map);
+ $('target').textContent=final()?'Реактор · нужно 10%':'После выхода нужно '+needs[level+1]+'%'+(storyNeeds[level+1]>needs[level+1]?'   ·   Все записи '+storyNeeds[level+1]+'%':'');
+ $('record').textContent='На входе '+startHeat+'%';
+}
+function record(){
+ const old=records[level];
+ if(!old||old.heat<s.heat||old.heat===s.heat&&old.turn>s.turn)records[level]={heat:s.heat,turn:s.turn};
+}
+function snapshot(){return {heat:s.heat,turn:s.turn,log:s.log,cans:countCans(s)}}
+function enter(n){
+ configure(n);startHeat=historyRun.at(-1)?.heat??100;restart()
+}
+function routeMenu(){if(busy)return;
+ const won=s.end==='win'&&s.heat>=needs[level+1],run=won?[...historyRun,snapshot()]:historyRun;
+ $('summary').textContent='Пройдено '+run.length+' из 20   ·   Ходов '+totalTurns()+'   ·   Записей '+countLogs()+' из 20. Соберите все записи за одну кампанию, чтобы передать сигнал спасателям.';
+ $('chapters').innerHTML=levels.map((a,i)=>{
+  const r=run[i],start=i?run[i-1]?.heat:100,rec=records[i];
+  return (i%4?'':'<h3>'+pad(1+i/4)+'  /  '+acts[i/4]+'</h3>')+
+  '<button data-level="'+i+'" '+(i>level?'disabled':'')+' class="'+(i===level?'current':'')+'">'+pad(i+1)+' · '+a.name+'<small>'+(r?start+' → '+r.heat+'%'+(r.log?'  ◆':''):i===level?'Сейчас · '+s.heat+'%':'От '+needs[i]+'%')+'</small></button>'+
+  (rec?'<div style="font-size:12px;color:#a6c3d6;padding:2px 10px">Рекорд · '+rec.heat+'% тепла за '+rec.turn+' '+turns(rec.turn)+'.</div>':'')+
+  (r?.log||i===level&&s.log?'<p>'+a.log+'</p>':'')
+ }).join('');
+ $('saveStatus').textContent=(savedOK?'Игра сохраняется после каждого хода в этом браузере.':'Браузер блокирует сохранение. Прогресс доступен до закрытия страницы.')+' Нажмите на пройденный отсек, чтобы вернуться к его началу.';
+ $('route').showModal();$('route').scrollTop=0
+}
+function returnTo(n){
+ const first=n===0,h=first?100:historyRun[n-1].heat;
+ $('question').textContent=first?'Начать заново?':'Вернуться в «'+levels[n].name+'»?';
+ $('warning').textContent='Запас на входе составит '+h+'%. '+(first?'Текущая кампания и её записи будут сброшены.':'Прогресс и записи с этого отсека и дальше будут сброшены.')+' Личные рекорды сохранятся.';
+ $('yes').onclick=()=>{$('confirm').close();if($('route').open)$('route').close();historyRun=historyRun.slice(0,n);enter(n)};
+ $('confirm').showModal()
+}
+function pickLevel(e){if(busy)return;
+ const b=e.target.closest('button[data-level]');if(!b)return;
+ const n=Number(b.dataset.level);
+ if(n<level)returnTo(n);
+ else if(n===level){if($('route').open)$('route').close();else routeMenu()}
+}
+$('routeBtn').onclick=routeMenu;$('chapters').onclick=$('levels').onclick=pickLevel;
+$('fresh').onclick=()=>returnTo(0);
+$('items').innerHTML=[
+ ['beam','Лазеры','Красный луч сработает в ближайший ход. Бирюзовый пунктир пропускает на один ход. Уходите с клетки до следующего разряда. Дрону лучи не вредят.'],
+ ['can','Канистра','До +60% после оплаты шага, максимум 100%. Можно забрать и на последние 10%. Срабатывает один раз.'],
+ ['tape','Запись экипажа','Необязательная цель. Соберите 20 записей за кампанию для особой концовки. Читайте их в «Маршруте».'],
+ ['ice','Холодный поток','Стирает след, но шаг стоит 20%.'],
+ ['card','Карта доступа','Открывает замок на выходе из текущего отсека.'],
+ ['lift','Лифт','Шаг на кольца переносит на вторую платформу и стирает след. Дрон не пользуется лифтом, но может занять площадку.']
+].map(([id,name,t])=>'<p>'+icon(id)+'<span><b>'+name+'.</b> '+t+'</span></p>').join('');
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+const at=(i,body)=>'<g transform="translate('+X(i)*80+' '+Y(i)*80+')">'+body+'</g>';
+const use=(id)=>'<use href="#'+id+'"/>';
+const angle=d=>({1:90,'-1':-90,8:180,'-8':0}[d]||0);
+const turn=(d,body)=>'<g transform="rotate('+angle(d)+' 40 40)">'+body+'</g>';
+const tint=(color,opacity)=>'<rect x="3" y="3" width="74" height="74" rx="6" fill="'+color+'" fill-opacity="'+opacity+'" stroke="'+color+'" stroke-width="2.5"/>';
+const ring=(r,c)=>'<circle cx="40" cy="40" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="3"/>';
+const iconArrow=(color,dy)=>'<path d="M27 '+dy+'l13 -12 13 12" fill="none" stroke="'+color+'" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+const arrow=(from,to)=>from===to?'':at(from,turn(to-from,'<path d="M40 11V-10" stroke="#381031" stroke-width="10"/><path d="M40 12V-10" stroke="#ff5369" stroke-width="5"/><path d="M27 -4 40 -20 53 -4Z" fill="#ff5369" stroke="#ffb5a7" stroke-width="1.5" filter="url(#glow)"/>'));
+const vents=[0,5,15,17,26,38,47,56,60,63];
+function station(){
+$('station').innerHTML='<rect width="640" height="640" fill="url(#tiles)"/>'+cells.map(i=>at(i,map[i]==='#'?use('crate')+use('edging'):map[i]==='~'?use('ice'):vents.includes(i)?'<rect x="15" y="21" width="50" height="38" rx="4" fill="url(#grate)" stroke="#486878" stroke-width="2" opacity=".8"/>':i%7===1?'<path d="M13 57l9 9h26M64 34V15H47" fill="none" stroke="#a2cde1" opacity=".17" stroke-width="2"/>':'')).join('')+'<rect width="640" height="640" fill="url(#vignette)"/>'+at(exit,use('exitLight'))+at(exit,use(final()?'core':'gate'));
+}
+const directions={1:'вправо','-1':'влево',8:'вниз','-8':'вверх'};
+const same=(a,b)=>a&&b&&a.type===b.type&&a.i===b.i;
+const possible=()=>options(s).filter(a=>a.type===(aim?'lure':'walk'));
+const turns=n=>n%100>=11&&n%100<=14?'ходов':n%10===1?'ход':n%10>=2&&n%10<=4?'хода':'ходов';
+function recommend(logs=false,warm=false){
+ if(s.end||busy)return;
+ clearUI();
+ const threshold=logs?storyNeeds[level+1]:needs[level+1];
+ let path=solve(s,logs,warm,threshold),limited=false;
+ if(logs&&!path){
+  path=solve(s,true,false,needs[level+1]);limited=!!path
+ }
+ if(!path){
+  msg=logs&&solve(s,false,false,needs[level+1])?['Запись уже не достать','До выхода пройти можно. Ради записи повторите отсек с начальным запасом '+startHeat+'%.']:['Маршрут оборвался',prev&&canUndo?'Вернитесь на один ход или повторите отсек.':'Повторите отсек с тем же запасом тепла.'];
+ }else{
+  advice=path[0];aim=advice.type==='lure';
+  const after=path.reduce(step,s);
+  const title=aim?'Бросьте приманку '+directions[advice.i-s.d]:advice.type==='wait'?'Нажмите «Ждать»':'Шагните '+directions[advice.i-s.p];
+  msg=[title,limited?'Запись доступна, но для сбора всех 20 нужно вынести '+threshold+'%. Этот путь оставит '+after.heat+'%.':(aim?'Выберите белую рамку. ':advice.type==='wait'?'Пропустите ход. ':'Идите на клетку в белой рамке. ')+(logs?(s.log?'Все записи':'С записью'):warm?'С запасом':'До выхода')+' — ещё '+path.length+' '+turns(path.length)+'. Остаток '+after.heat+'%.'];
+ }
+ draw()
+}
+function tip(){
+ if(s.end==='win'&&s.heat<needs[level+1])return ['Не хватает '+(needs[level+1]-s.heat)+'% тепла','Повторите отсек. «С запасом» поможет найти путь с достаточным остатком.'];
+ if(s.end==='win')return [final()?'Итоги кампании':'Отсек пройден',final()?'Откройте «Маршрут», чтобы прочитать собранные записи.':s.log?'Запись сохранена. Откройте «Маршрут», чтобы прочитать журнал экипажа.':'Вы можете повторить отсек, чтобы сохранить больше тепла или забрать запись.'];
+ if(s.end)return ['Попробуйте ещё раз','При повторе у вас снова будет '+startHeat+'% тепла. Канистры вернутся на место.'];
+ if(msg)return msg;
+ if(laser(s.p,s.turn+1))return ['Уходите с луча','Лазер включится на этом ходу. Сойдите с клетки. Ожидание или бросок приманки приведут к поражению.'];
+ if(aim)return ['Куда бросить приманку?','Выберите оранжевую клетку рядом с дроном. Приманка удержит его там на три хода.'];
+ if(startHeat<needs[level])return ['Не хватает тепла на маршрут','Вернитесь в предыдущий отсек через «Маршрут» и вынесите не меньше '+needs[level]+'%.'];
+ if(!s.turn)return area.intro;
+ if(s.gain)return ['Канистра  +'+s.gain+'%',s.heat===100?'Костюм полностью заряжен. Излишки тепла сгорают. Следующую канистру лучше взять позже.':'Тепло поступило в костюм. Следующий отсек вы начнёте с тем запасом, который донесёте до шлюза.'];
+ if(s.heat===10)return ['Последний шаг','Нужно сразу попасть на канистру. Если её нет рядом, вернитесь на ход или повторите отсек.'];
+ if(s.last.type==='walk'&&s.p===archive)return ['Запись экипажа  ·  '+pad(level+1),area.log];
+ if(s.last.type==='walk'&&s.p===key)return ['Доступ получен',final()?'Теперь можно передать топливо в реактор.':'Замок снят. Идите к жёлтому шлюзу или заберите ещё одну канистру.'];
+ if(s.last.type==='walk'&&map[s.p]==='O')return ['Лифт прибыл','След исчез. Чтобы вернуться, сойдите с платформы и снова шагните на неё.'];
+ if(s.last.type==='walk'&&map[s.p]==='~')return ['След исчез','Вы потратили 20% тепла. Дрон больше не видит ваш предыдущий маршрут.'];
+ if(s.bait)return ['Дрон отвлёкся',s.bait.life===3?'Ещё два хода можно идти мимо него.':s.bait.life===2?'До конца действия остался один ход.':'На следующем ходу дрон снова начнёт поиск.'];
+ if(!level&&s.turn===1&&s.p===50)return ['Теперь вправо','Шагните на канистру. Запас ограничен 100%. Шлюз перенесёт остаток в следующий отсек без подзарядки.'];
+ if(!s.access)return ['Нужна карта доступа','Ищите синюю карту с ключом. До неё выход заблокирован.'];
+ if(dist(s.p,exit)===1&&s.heat-10<needs[level+1])return ['На выходе будет мало тепла','Найдите канистру или повторите отсек. Выход стоит 10%, после него нужно оставить '+needs[level+1]+'%.'];
+ if(dist(s.p,exit)===1)return [final()?'Реактор рядом':'Шлюз рядом',s.log?'Проверьте ход дрона и шагните на жёлтую клетку.':'Можно завершить отсек сейчас или вернуться за розовой кассетой.'];
+ if(s.heat<lower(s,false)*10+needs[level+1])return ['Ищите канистру','Без пополнения тепла не хватит. Подсказка учитывает оставшиеся канистры.'];
+ if(!level&&!s.log)return ['Запись экипажа','Розовая кассета хранит сообщение. Соберите все 20 записей, чтобы вызвать спасателей.'];
+ if(s.reason==='scent')return ['Следопыт заметил след','Дрон летит к тёплой клетке в двух шагах от него. Используйте освободившийся проход.'];
+ if(s.reason==='track')return ['Дрон идёт по следу','Не стойте на месте. Даже бледный след ещё заметен. Он исчезнет после хода дрона.'];
+ return area.intro
+}
+// The score and every effect are synthesized locally after the first gesture.
+const audio=(()=>{
+ let ctx,score,channel,fx,echo,noise,clock,beat=0,next=0;
+ let prefs={music:true,sound:true,theme:0};
+ try{Object.assign(prefs,JSON.parse(localStorage.getItem('mayak-sound'))||{})}catch{}
+ prefs.theme=prefs.theme===1?1:0;
+ const hz=n=>440*2**((n-69)/12);
+ function note(bus,when,f,d,vol,shape='sine',attack=.012,end=0,pan=0){
+  const o=ctx.createOscillator(),g=ctx.createGain(),p=ctx.createStereoPanner();
+  p.pan.value=pan;o.type=shape;o.frequency.setValueAtTime(f,when);
+  if(end)o.frequency.exponentialRampToValueAtTime(end,when+d);
+  const a=g.gain;a.setValueAtTime(.00001,when);a.linearRampToValueAtTime(vol,when+attack);a.exponentialRampToValueAtTime(.00001,when+d);
+  o.connect(g).connect(p).connect(bus);o.start(when);o.stop(when+d+.01)
+ }
+ function air(bus,t,f,end,d,v){
+  const src=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=noise;
+  bp.type='bandpass';bp.Q.value=1.6;bp.frequency.setValueAtTime(f,t);bp.frequency.exponentialRampToValueAtTime(end,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  src.connect(bp).connect(g).connect(bus);src.start(t);src.stop(t+d)
+ }
+ // Fade the previous arrangement out with its own voices still ringing.
+ function resetChannel(){
+  const t=ctx.currentTime;
+  if(channel){
+   const old=channel;
+   old.gain.cancelScheduledValues(t);old.gain.setTargetAtTime(0,t,.115);
+   setTimeout(()=>old.disconnect(),1300)
+  }
+  channel=ctx.createGain();channel.connect(score);
+  channel.gain.setValueAtTime(.001,t);channel.gain.setTargetAtTime(1,t,.105);
+  beat=0;next=t+.045
+ }
+ // Сияние: rolling 6/8 with a felt piano and a slow counter-melody.
+ const nocturne=[
+  [41,48,57,60,64,69],[36,43,52,55,62,67],[38,45,53,57,60,65],[34,41,50,53,57,62],
+  [43,50,58,62,65,69],[38,45,53,60,64,69],[34,41,53,57,60,65],[36,43,52,55,62,67]
+ ];
+ const melody=[[72,76,77,76],[74,72,67,0],[69,72,76,72],[70,69,65,0],[67,69,74,77],[76,72,69,0],[65,69,72,74],[72,67,64,0]];
+ function aurora(t,len){
+  const k=beat%12,i=Math.floor(beat/12)%8,ch=nocturne[i],cycle=Math.floor(beat/96)%2;
+  if(!k){
+   note(channel,t,hz(ch[0]),len*16,.17,'sine',.13,0,-.12);
+   for(const j of [1,2,3,4]){
+    note(channel,t,hz(ch[j]),len*19,.061,'sine',.84,0,(j-2.5)*.34);
+    note(channel,t,hz(ch[j])*.997,len*17,.026,'sine',1.14,0,(2.5-j)*.24)
+   }
+  }
+  const pick=[1,3,4,2,3,5,1,3,cycle?2:4,2,4,3][k];
+  const f=hz(ch[pick]),time=t+(k%3)*.008;
+  if(k%3!==2||i%2===0){
+   note(channel,time,f,1.7,k%3?.046:.074,'sine',.023,0,-.3);
+   note(channel,time,2.003*f,.75,.012,'sine',.01,0,-.24)
+  }
+  if(k%3===0){
+   const m=melody[i][k/3];
+   if(m){
+    const freq=hz(m-(cycle&&i<4?12:0));
+    note(channel,t,freq,2.45,.087,'sine',.057,0,.24);
+    note(channel,t,freq*2.001,.93,.015,'sine',.028,0,.34)
+   }
+  }
+ }
+ const chords=[[38,45,53,60,64],[34,41,50,57,60],[41,48,55,57,64],[36,43,52,55,62],[38,45,53,57,65],[34,41,48,53,62],[31,38,46,53,57],[33,40,48,55,62]];
+ function schedule(){
+  if(!ctx||ctx.state!=='running'||document.hidden||!prefs.music)return;
+  if(next<ctx.currentTime)next=ctx.currentTime+.045;
+  while(next<ctx.currentTime+.25){
+   if(prefs.theme===1){
+    const duration=20/68;
+    aurora(next,duration);next+=duration;beat++;continue
+   }
+   const part=Math.floor(level/4),len=30/(72+part*4),k=beat%16,i=Math.floor(beat/16)%8,ch=chords[i],t=next;
+   if(k===0){
+    ch.forEach((v,j)=>{note(channel,t,hz(v),len*21,j?.065:.125,'sine',.64,0,(j-2)*.24);
+      if(j>=2)note(channel,t,hz(v)*1.003,len*20,.024,'sine',.84,0,(2-j)*.3)});
+   }
+   if(k%4===0)note(channel,t,hz(ch[0]-12),1.25,.13,'sine',.08);
+   const phrase=[2,-1,-1,3,-1,4,-1,-1,1,-1,2,-1,4,-1,3,-1];
+   const pick=phrase[(k+(i%2?8:0))%16];
+   if(pick>=0&&(i!==3||k<9)){
+    const f=hz(ch[pick]+12+(i===5&&k===12?12:0));
+    note(channel,t,f,1.85,.045,'sine',.03,0,k%3?.38:-.45);
+    note(channel,t,f*2.002,.41,.006,'sine',.017);
+   }
+   if(k%8===0||part>=2&&k%8===5)note(channel,t,133,.25,.085,'sine',.009,43);
+   if(k%4===2||part>=3&&k%2)air(channel,t,3900,1650,.24,.016);
+   next+=len;beat++
+  }
+ }
+ function update(){
+  $('theme').value=String(prefs.theme);
+  for(const id of ['music','sound']){
+   const b=$(id);b.setAttribute('aria-pressed',String(prefs[id]));
+   b.title=(prefs[id]?'Выключить ':'Включить ')+(id==='music'?'музыку':'звуки');
+   b.setAttribute('aria-label',b.title)
+  }
+  if(ctx){
+   score.gain.setTargetAtTime(prefs.music?.43:0,ctx.currentTime,.045);
+   fx.gain.setTargetAtTime(prefs.sound?.51:0,ctx.currentTime,.016);
+   schedule()
+  }
+ }
+ function unlock(){
+  if(!ctx){
+   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+   try{
+    ctx=new AC();score=ctx.createGain();fx=ctx.createGain();
+    const master=ctx.createDynamicsCompressor();master.connect(ctx.destination);
+    echo=ctx.createDelay();echo.delayTime.value=.56;const wet=ctx.createGain();wet.gain.value=.23;
+    const toneFilter=ctx.createBiquadFilter();toneFilter.type='lowpass';toneFilter.frequency.value=2450;toneFilter.Q.value=.36;
+    fx.connect(toneFilter).connect(master);
+    score.connect(echo).connect(wet).connect(master);wet.connect(echo);score.connect(master);resetChannel();
+    score.gain.value=0;fx.gain.value=0;
+    noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+    const buf=noise.getChannelData(0);for(let i=0;i<buf.length;i++)buf[i]=Math.random()*2-1;
+    update();clock=setInterval(schedule,105);
+   }catch{return}
+  }
+  if(ctx.state==='suspended')ctx.resume().then(schedule).catch(()=>{});
+ }
+ function play(id,x=3.5){
+  if(!ctx||!prefs.sound||document.hidden)return;
+  const t=ctx.currentTime,pan=(x-3.5)*.11;
+  const tone=(f,d,v,to=0,offset=0,attack=.016)=>note(fx,t+offset,f,d,v,'sine',attack,to,pan);
+  // A low boot contact, a short scuff and a separate floating motor.
+  if(id==='step'){
+   const f=98+Math.random()*12;
+   air(fx,t,820,310,.19,.15);tone(f,.18,.132,f*.72);tone(f*1.52,.13,.046,f*1.1,.035)
+  }
+  if(id==='drone'){air(fx,t,650,940,.29,.081);tone(151,.32,.052,117,0,.062);tone(225,.29,.017,176,.012,.05)}
+  if(id==='wait')tone(294,.24,.058,280);
+  if(id==='lure'){tone(392,.31,.069,587);tone(587,.52,.064,0,.12);tone(784,.5,.032,0,.23)}
+  if(id==='lift'||id==='ice'){
+   air(fx,t,1800,410,.61,.12);tone(392,.56,.054,id==='lift'?587:294,0,.07)
+  }
+  if(id==='laser'){air(fx,t,1670,320,.47,.154);tone(440,.48,.082,98)}
+  if(['cold','caught','laser'].includes(id)){tone(196,.86,.102,98,0,.045);tone(147,.88,.086,73,.135,.062)}
+  const seq={gain:[440,659],key:[330,440,554],log:[392,494,587],win:[294,370,440,587],finish:[196,294,392,494,587,784],undo:[392,294],warn:[220,196]}[id];
+  if(seq)seq.forEach((f,i)=>{
+   const at=i*(id==='finish'?.23:.112);
+   tone(f,id==='finish'?1.84:.87,.078,0,at,.024);
+   tone(f*2.001,.44,.012,0,at,.022)
+  })
+ }
+ function savePrefs(){try{localStorage.setItem('mayak-sound',JSON.stringify(prefs))}catch{}}
+ $('theme').onchange=e=>{
+  prefs.theme=Number(e.target.value);prefs.music=true;
+  if(ctx)resetChannel();
+  unlock();update();savePrefs()
+ };
+ for(const id of ['music','sound'])$(id).onclick=()=>{
+  prefs[id]=!prefs[id];unlock();update();savePrefs()
+  if(id==='sound')play('gain')
+ };
+ document.addEventListener('pointerdown',unlock,{capture:true});
+ document.addEventListener('keydown',unlock,{capture:true});
+ document.addEventListener('visibilitychange',()=>{if(ctx)document.hidden?ctx.suspend().catch(()=>{}):unlock()});
+ update();return {play}
+})();
+let busy=false;
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const reduce=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function motion(el,frames,duration,easing='cubic-bezier(.27,.08,.19,1)'){
+ if(!el||reduce())return;
+ return el.animate(frames,{duration,easing,fill:'forwards'})
+}
+function burst(i,c){
+ const group=$('spark');
+ group.innerHTML=at(i,Array.from({length:11},(_,n)=>'<circle cx="40" cy="40" r="'+(n%3+1.6)+'" fill="'+c+'"/>').join('')+ring(26,c));
+ [...group.querySelectorAll('circle')].forEach((el,k)=>{
+  const a=k*2.4,r=22+k*3;
+  motion(el,k===11?[{opacity:1,transform:'scale(.4)'},{opacity:0,transform:'scale(1.7)'}]:[{opacity:1,transform:'translate(0,0)'},{opacity:0,transform:'translate('+Math.sin(a)*r+'px,'+Math.cos(a)*r+'px)'}],380)
+ })
+}
+function vector(i,j){return [(X(j)-X(i))*80,(Y(j)-Y(i))*80]}
+const pos=(x,y)=>'translate('+x+'px,'+y+'px)';
+async function animateTurn(before,next,a){
+ const walk=a.type==='walk',lift=walk&&a.i!==next.p;
+ const player=$('walker'),bot=$('hunter');
+ const [dx,dy]=vector(before.p,a.i),[bx,by]=vector(before.d,next.d);
+ const short=reduce();
+ $('turn').textContent=walk?'Ваш шаг':a.type==='wait'?'Ожидание':'Бросок';
+ if(walk){
+  const loot=$('loot'+next.p);
+  if(loot)motion(loot,[{opacity:1},{opacity:0}],145);
+  audio.play('step',X(next.p));
+  if(lift){
+   motion(player,[{transform:pos(0,0)},{transform:pos(dx,dy)+' scale(.25)',opacity:0}],160);
+   audio.play('lift');await pause(short?35:165);
+   const [x,y]=vector(before.p,next.p);
+   motion(player,[{transform:pos(x,y)+' scale(.25)',opacity:0},{transform:pos(x,y),opacity:1}],125);
+  }else{
+   motion(player,[{transform:pos(0,0)},{transform:pos(dx*.45,dy*.45-6)+' rotate('+Math.sign(dx)*5+'deg)',offset:.47},{transform:pos(dx,dy)}],205,'cubic-bezier(.33,0,.24,1)');
+  }
+ }else if(a.type==='lure'){
+  audio.play('lure');$('spark').innerHTML=at(before.p,'<circle id="orb" cx="40" cy="40" r="9" filter="url(#glow)" fill="#ffd57e"/>');
+  motion($('orb'),[{transform:pos(0,0)},{transform:pos(dx/2,dy/2-46)},{transform:pos(dx,dy)}],195,'linear')
+ }else audio.play('wait');
+ await pause(short?60:lift?130:210);
+ if(a.type==='lure')burst(a.i,'#ffb969');
+ if(walk){
+  const pickup=next.gain?'gain':next.log&&!before.log?'log':next.access&&!before.access?'key':map[next.p]==='~'?'ice':'';
+  if(pickup){audio.play(pickup,X(next.p));burst(next.p,({gain:'#79ffd0',log:'#ffc3fa',key:'#aceaff',ice:'#cfffff'})[pickup]);}
+  if(!lift&&map[next.p]!=='~'&&map[before.p]!=='~'){
+   $('foot').innerHTML=at(before.p,turn(next.p-before.p,use('prints')));
+   motion($('foot'),[{opacity:0},{opacity:.94}],115);
+  }
+ }
+ $('heat').textContent=next.heat+'%';meter(next.heat);
+ await pause(short?70:84);
+ $('turn').textContent='Ход дрона';
+ if(next.d!==before.d){
+  audio.play('drone',X(next.d));
+  motion(bot,[{transform:pos(0,0)},{transform:pos(bx*.72,by*.72-4)+' rotate('+Math.sign(bx)*-9+'deg)'},{transform:pos(bx,by)}],205,'cubic-bezier(.4,.02,.15,.98)');
+ }else motion(bot,[{filter:'brightness(1)'},{filter:'brightness(1.8)'},{filter:'brightness(1)'}],160);
+ await pause(short?70:210);
+ if(next.end){
+  audio.play(next.end==='win'?(final()?'finish':next.heat<needs[level+1]?'warn':'win'):next.end);
+  burst(next.p,next.end==='win'?'#ffde87':'#ff747e');
+  await pause(short?10:160);
+ }else if(next.heat<=20&&before.heat>20)audio.play('warn');
+}
+function meter(h){
+ if(!$('bar').children.length)$('bar').innerHTML='<i></i>'.repeat(10);
+ [...$('bar').children].forEach((b,i)=>{b.classList.toggle('on',i*10<h);b.classList.toggle('target',(i+1)*10===needs[level+1])})
+}
+function laserSprite(hot){
+ const color=hot?'#ff556f':'#65eed7';
+ return tint(color,hot?.19:.06)+'<path d="M5 18V62M75 18V62" stroke="#041729" stroke-width="10"/><path d="M7 22V58M73 22V58" stroke="'+color+'" stroke-width="4"/><path d="M8 29H72M8 51H72" stroke="'+color+'" '+(hot?'filter="url(#glow)" stroke-width="4"':'stroke-dasharray="6 6" stroke-width="2"')+'/>'+(hot?'<path d="M8 29H72M8 51H72" stroke="#ffe0ce" stroke-width="1.5"/>':'')
+}
+function paint(){
+ const actions=possible();
+ const preview=hover||advice;
+ const after=preview?step(s,preview):null;
+ const dest=after?after.d:step(s,{type:'wait',i:s.p}).d;
+ let html=portal.map(i=>at(i,use('lift'))).join('');
+ for(const i of cells)if(/[xX]/.test(map[i]))html+=at(i,laserSprite(laser(i,s.turn+1)));
+ for(const i of cans)if(full(s,i))html+=at(i,'<g id="loot'+i+'">'+use('can')+'</g>');
+ if(!s.log)html+=at(archive,'<g id="loot'+archive+'">'+use('tape')+'</g>');
+ if(!s.access)html+=at(key,'<g id="loot'+key+'">'+use('card')+'</g>')+at(exit,tint('#132543',.83)+use('lock'));
+ if(preview?.type==='walk'&&map[preview.i]==='O')html+=at(land(preview.i),ring(32,'white'));
+ for(const u of s.trail)html+=at(u.i,'<g opacity="'+(.25+u.life*.23)+'"><rect x="3" y="3" width="74" height="74" rx="6" fill="#ee721c" opacity=".38"/>'+turn(u.dir,use('prints'))+'</g>');
+ if(s.bait)html+=at(s.bait.i,tint('#ffa531',.5)+ring(34,'#ffc156'));
+ if(!s.end)for(let a of actions){
+  const i=a.i,focus=same(a,preview),guided=same(a,advice)||(level===0&&!s.turn&&i===50&&!aim&&!advice),bad=['caught','cold','laser'].includes(step(s,a).end),color=bad?'#ff7b82':aim?'#ffad59':'#67edff';
+  let square=tint(color,(focus||guided) ? .32 : .12);
+  if(map[i]==='~')square+='<rect x="7" y="7" width="66" height="66" fill="#103a5b" opacity=".45"/>';
+  if(aim)square+=ring(24,color)+ring(31,color);
+  else if(i!==exit&&!full(s,i)&&!(i===key&&!s.access)&&!(i===archive&&!s.log)&&map[i]!=='O')square+=turn(i-s.p,iconArrow(color,46));
+  if(guided)square+='<rect class="pulse" x="7" y="7" width="66" height="66" rx="5" stroke="white" fill="none" stroke-width="3"/>';
+  html+=at(i,'<g class="option">'+square+'</g>')
+ }
+ html+=at(s.p,'<g id="walker">'+tint('#57dfff',.22)+use('suitLight')+use('player')+'</g>');
+ if(!s.end&&laser(s.p,s.turn+1))html+=at(s.p,'<rect x="3" y="3" width="74" height="74" rx="8" stroke="#ff526d" fill="none" stroke-width="5" class="pulse"/>');
+ if(s.end!=='caught')html+=at(s.d,'<g id="hunter">'+tint(area.kind==='tracker'?'#d690ff':area.kind==='guard'?'#ff8c63':'#fc4b65',.21)+'<g class="'+(area.kind||'')+'Bot">'+use('sensor')+use('bot')+'</g></g>');
+ if(!s.end&&dest===s.d&&!s.bait)html+=at(s.d,'<path d="M32 63h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>');
+ if(!s.end)html+='<g id="intent">'+arrow(s.d,dest)+'</g>';
+ if(s.bait)html+=at(s.bait.i,'<circle cx="65" cy="14" r="13" fill="#ffc16b"/><text x="65" y="19" text-anchor="middle" fill="#2c1a05" font-size="16" font-family="Arial" font-weight="bold">'+s.bait.life+'</text>');
+ if(!s.end)for(let a of actions)html+=at(a.i,'<rect x="0" y="0" width="80" height="80" fill="transparent" style="cursor:pointer" role="button" aria-label="'+(aim?'Бросить приманку ':'Шаг ')+directions[a.i-(aim?s.d:s.p)]+'"/>');
+ if(!s.end&&s.d!==s.p&&(full(s,s.d)||s.d===key&&!s.access||s.d===archive&&!s.log))html+=at(s.d,'<g transform="translate(40 38) scale(.5)">'+use(map[s.d]==='C'?'can':s.d===key?'card':'tape')+'</g>');
+ $('play').innerHTML=html;
+ let [title,info]=tip();
+ if(hover){
+  const move=aim?'Бросок':'Шаг '+directions[hover.i-s.p];
+  title=move+' · останется '+after.heat+'%';
+  info=after.end==='laser'?'Здесь ударит лазер. Дождитесь пунктирной линии.':after.end==='cold'?'Тепло закончится. Вы замёрзнете.':after.end==='caught'?'Осторожно! Дрон поймает вас на этой клетке.':after.end==='win'?(final()?'Топливо попадёт в реактор.':after.heat<needs[level+1]?'Для дальнейшего пути нужно '+needs[level+1]+'%. Поищите канистру.':'Тепла достаточно для продолжения пути.'):after.gain?'Канистра добавит '+after.gain+'% после шага. Максимум — 100%.':after.log&&!s.log?'Вы заберёте запись экипажа.':after.access&&!s.access?'Карта откроет замок на выходе.':!aim&&map[hover.i]==='O'?'Перенос на вторую платформу. След исчезнет.':map[hover.i]==='~'?'Поток сотрёт след и заберёт 20% тепла.':after.reason==='scent'?'Следопыт обнаружит след за две клетки и свернёт '+directions[dest-s.d]+'.':after.reason==='bait'?'Приманка удержит дрона на месте.':after.reason==='track'&&s.trail.some(u=>u.i===dest&&u.life===1)?'Дрон пойдёт на бледный след. Он исчезнет после хода дрона.':after.reason==='track'?'Дрон полетит '+directions[dest-s.d]+' по свежему следу. На этом ходу вы в безопасности.':dest===s.d?'Дрон останется на посту.':'Дрон продолжит патрулировать отсек.';
+ }
+ $('title').textContent=title;$('info').textContent=info;
+}
+function draw(){
+ $('turn').textContent='Ход '+String(s.turn).padStart(2,'0');
+ meter(s.heat);
+ $('heat').textContent=s.heat+'%';$('heat').style.color=s.heat<=20?'#ff7180':'';
+ $('undo').disabled=$('rewind').disabled=!prev||!canUndo;$('undo').textContent=canUndo?'↶  Отмена (1)':'↶  Отмена (0)';
+ $('wait').disabled=aim||!!s.end;$('hint').disabled=$('warm').disabled=$('logHint').disabled=!!s.end;
+ $('logHint').hidden=s.log&&storyNeeds[level+1]===needs[level+1];
+ $('logHint').textContent=s.log?'Все записи':'За записью';
+ $('hint').textContent='К выходу';
+ $('supply').innerHTML=icon('can')+'Канистры '+countCans(s)+'/'+cans.length;
+ $('logNum').innerHTML=icon('tape')+(s.log?'Запись взята':'Запись '+pad(level+1));
+ $('access').hidden=key<0;$('access').innerHTML=icon('card')+(s.access?'Открыто':'Нужна карта');
+ $('lure').disabled=s.used||s.heat<=30||!!s.end||!targets(s).length;
+ $('baitText').textContent=aim?'Не бросать':s.used?'Использована':'Приманка';
+ $('lure').classList.toggle('active',aim);
+ $('result').hidden=!s.end;
+ $('backtrack').hidden=startHeat>=needs[level];$('backtrack').textContent=level?'Вернуться в «'+levels[level-1].name+'»':'';
+ $('target').classList.toggle('low',s.heat<needs[level+1]+10*lower(s,false)&&!cans.some(i=>full(s,i)&&moves[s.p][i]*10<=s.heat));
+ if(s.end){
+ const win=s.end==='win',complete=win&&final(),rescue=countLogs()===levels.length;
+ $('outcome').textContent=win?(complete?(rescue?'Экипаж спасён!':'Реактор запущен!'):'Шлюз открыт!'):s.end==='cold'?'Вы замёрзли':s.end==='laser'?'Лазер пробил костюм':'Дрон вас поймал';
+ $('score').textContent=(complete?'Кампания · ':'')+'Ходов '+(complete?totalTurns():s.turn)+'   /   Тепло '+s.heat+'%';
+ $('reason').textContent=win?(complete?(rescue?'Маяк передал координаты. Буксир принял всех двенадцать человек.':'Капсулы снова получают тепло. Для сигнала спасателям нужны все записи. Собрано '+countLogs()+' из 20.'):'В отсек «'+levels[level+1].name+'» вы войдёте с тем же запасом тепла — '+s.heat+'%.'):(s.end==='laser'?'Красные лучи опасны. Шагайте на пунктир и сразу уходите с этой клетки.':s.end==='cold'?'До выхода нужно донести хотя бы немного тепла. Попробуйте маршрут через зелёную канистру.':'Дрон занял вашу клетку. Попробуйте отвлечь его приманкой или изменить маршрут.');
+ $('logLine').hidden=!win;
+ $('logLine').textContent=complete?'Канистр собрано '+historyRun.reduce((a,r)=>a+r.cans,countCans(s))+'   ·   Записей '+countLogs()+'/20':s.log?area.log:'Запись осталась в отсеке. Можно пройти дальше без неё.';
+ $('next').hidden=!win;
+ $('next').textContent=final()?'Итоги и записи':'Дальше · '+levels[level+1].name+' →';
+ if(win&&!complete&&s.heat<needs[level+1]){
+  $('outcome').textContent='Мало тепла для перехода';
+  $('reason').textContent='На выходе осталось '+s.heat+'%. Для продолжения нужно '+needs[level+1]+'%. '+(canUndo?'Вернитесь на шаг или повторите отсек.':'Повторите отсек и попробуйте другой путь.');
+  $('next').hidden=true
+ }else if(win&&!complete&&s.log&&countLogs()===level+1&&s.heat<storyNeeds[level+1]){
+  $('reason').textContent+=' Для финала со всеми записями понадобится '+storyNeeds[level+1]+'%.'
+ }
+ $('rewind').hidden=!prev||!canUndo;
+ $('retry').textContent=win?'Переиграть отсек':'Ещё раз';
+ }
+ paint()
+}
+function clearUI(){aim=false;msg=advice=hover=null;$('toast').hidden=true}
+async function act(a){
+ if(!a||s.end||busy)return;
+ const next=step(s,a);
+ busy=true;document.body.classList.add('moving');
+ try{await animateTurn(s,next,a)}
+ catch(e){console.warn('Пропуск анимации',e)}
+ finally{busy=false;document.body.classList.remove('moving');$('spark').innerHTML='';$('foot').innerHTML=''}
+ prev=s;s=next;
+ if(s.end==='win'&&s.heat>=needs[level+1]){record();prev=null;menu()}
+ clearUI();persist();draw();
+ if(s.gain&&!s.end){
+  const el=$('toast');el.textContent='+'+s.gain+'%';el.style.left=(X(s.p)+.5)*12.5+'%';el.style.top=(Y(s.p)+.18)*12.5+'%';
+  el.hidden=false;el.classList.remove('rise');void el.offsetWidth;el.classList.add('rise');
+ }
+}
+$('toast').onanimationend=()=>$('toast').hidden=true;
+function restart(){if(busy)return;s=initial(startHeat);prev=null;canUndo=true;clearUI();menu();station();persist();draw()}
+function undo(){if(!busy&&prev&&canUndo){audio.play('undo');s=prev;prev=null;canUndo=false;clearUI();persist();draw()}}
+function toggle(){if(busy||$('lure').disabled)return;const next=!aim;clearUI();aim=next;draw()}
+function cell(e){let b=$('map').getBoundingClientRect();return Math.floor((e.clientX-b.left)*8/b.width)+8*Math.floor((e.clientY-b.top)*8/b.height)}
+$('map').addEventListener('pointermove',e=>{if(busy||e.pointerType==='touch'||s.end)return;let a=possible().find(v=>v.i===cell(e))||null;if(hover?.i!==a?.i){hover=a;paint()}});
+$('map').addEventListener('pointerleave',()=>{if(!busy&&hover){hover=null;paint()}});
+$('map').onclick=e=>{
+ if(busy||s.end)return;let i=cell(e),a=possible().find(v=>v.i===i);if(a)return act(a);
+ hover=advice=null;
+ msg=aim?['Цель вне зоны броска','Нажмите на оранжевую клетку рядом с дроном.']:
+ i===s.d?['Путь перекрыт','На клетку с дроном идти нельзя. Отвлеките его или обойдите.']:
+ i===exit&&!s.access?['Выход закрыт','Сначала подберите синюю карту доступа.']:
+ full(s,i)?['Канистра тепла','Дойдите до неё по соседним клеткам. Она даст до 60% тепла.']:
+ i===archive&&!s.log?['Запись экипажа','Заберите розовую кассету для особой концовки. Подсказка «За записью» проложит маршрут.']:
+ i===key&&!s.access?['Карта доступа','Подойдите к карте, чтобы снять замок на выходе.']:
+ /[Xx]/.test(map[i])?['Лазерный барьер',laser(i,s.turn+1)?'Сейчас луч ударит. Дождитесь бирюзового пунктира.':'Сейчас можно пройти. На следующем ходу обязательно покиньте клетку.']:
+ map[i]==='~'?['Холодный поток','Стирает все следы. Вход стоит 20% тепла.']:
+ map[i]==='O'?['Лифт',land(i)===s.d?'Площадка занята дроном.':'Шаг на кольца перенесёт вас на другую платформу.']:
+ map[i]==='#'?['Здесь стоит ящик','Выберите свободную клетку по соседству с техником.']:['По одной клетке за ход','Нажимайте на стрелки рядом с техником или используйте клавиатуру.'];draw()
+};
+$('next').onclick=()=>{
+ if(busy||s.end!=='win'||s.heat<needs[level+1])return;
+ if(final())return routeMenu();
+ historyRun.push(snapshot());enter(level+1)
+};
+$('warm').onclick=()=>recommend(false,true);$('hint').onclick=()=>recommend(false);$('logHint').onclick=()=>recommend(true);
+$('reset').onclick=$('retry').onclick=restart;$('undo').onclick=$('rewind').onclick=undo;$('lure').onclick=toggle;
+$('wait').onclick=()=>act({type:'wait',i:s.p});
+$('backtrack').onclick=()=>returnTo(level-1);
+$('help').onclick=()=>$('rules').showModal();
+document.addEventListener('keydown',e=>{
+ if(busy){if(e.code.startsWith('Arrow'))e.preventDefault();return}
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||document.querySelector('dialog[open]'))return;
+ if(e.code==='Enter'&&s.end==='win'&&document.activeElement===document.body){e.preventDefault();$('next').click();return}
+ const dirs={ArrowLeft:-1,ArrowRight:1,ArrowUp:-8,ArrowDown:8,KeyA:-1,KeyD:1,KeyW:-8,KeyS:8};
+ if(e.code in dirs){e.preventDefault();let a=possible().find(a=>a.i===(aim?s.d:s.p)+dirs[e.code]);if(a)act(a);else if(!s.end){msg=['Путь закрыт','Выберите одну из подсвеченных клеток.'];paint()}return}
+ if(e.code==='KeyR')restart();if(e.code==='KeyZ')undo();if(e.code==='KeyH')recommend();if(e.code==='KeyB'||(aim&&e.code==='Escape'))toggle();
+});
+menu();station();draw();persist();
+</script></body></html>
