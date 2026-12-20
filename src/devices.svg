@@ -1,0 +1,21 @@
+<g id="flow">
+ <rect x="4" y="4" width="72" height="72" rx="9" fill="#074150" stroke="#4fe7da" stroke-width="2"/>
+ <path d="M14 12V68M66 12V68" stroke="#5bffff" stroke-width="2" stroke-dasharray="9 6" class="runningWater"/>
+ <path d="M22 30L40 15L58 30M22 47L40 32L58 47M22 64L40 49L58 64" stroke="#83fff3" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="jam">
+ <rect x="4" y="4" width="72" height="72" rx="9" fill="#142858" stroke="#819bff" stroke-width="2"/>
+ <path d="M27 48Q13 34 27 20M53 48Q67 34 53 20M19 54Q0 34 19 14M61 54Q80 34 61 14" stroke="#9dcbff" stroke-width="4" fill="none"/>
+ <path d="M40 34L29 64H51Z" fill="#617ccc" stroke="#dcf3ff" stroke-width="3"/><circle cx="40" cy="33" r="7" fill="#ebfbff" class="pulse"/>
+</g>
+<g id="flip">
+ <rect x="4" y="4" width="72" height="72" rx="9" fill="#311f4f" stroke="#da9cfa" stroke-width="2"/>
+ <path d="M16 31H61L49 18" fill="none" stroke="#ff9bb4" stroke-width="7" stroke-linejoin="round"/>
+ <path d="M64 49H19L31 62" fill="none" stroke="#76ffe6" stroke-width="7" stroke-linejoin="round"/>
+</g>
+<g id="link">
+ <rect x="4" y="4" width="72" height="72" rx="9" fill="#461e2b" stroke="#ff9c81" stroke-width="2"/>
+ <path d="M40 57L17 36C3 20 25 3 40 20C55 3 77 20 63 36Z" fill="#e55456" stroke="#ffbaa0" stroke-width="2"/>
+ <path d="M17 33H32L37 25L43 44L48 33H63" stroke="#fff1d2" fill="none" stroke-width="3"/>
+ <text x="40" y="70" fill="#ffe1ce" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold">−20%</text>
+</g>

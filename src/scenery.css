@@ -1,0 +1,22 @@
+#vista{position:absolute;inset:0;color:var(--accent);opacity:.83;mask-image:linear-gradient(90deg,black,transparent 28%,transparent 71%,black)}
+body[data-mode=campaign] #horizon{opacity:.23}
+#cosmos:after{background:linear-gradient(90deg,#03091224,transparent 23%,#040c1a6e 68%,#040c1a99 83%,#03091224)}
+#vista .rotor,.fan{transform-origin:0 0;animation:turbine 64s linear infinite}
+.fan{transform-origin:40px 40px;animation-duration:12s}
+.lamp,.corePulse,.radioArc{animation:lightCycle 3.8s ease-in-out infinite alternate}
+.runningWater{animation:waterShift 1.5s linear infinite}
+.waves{animation:ripples 6s ease-in-out infinite alternate}
+.ember{animation:riseSpark 7s ease-out infinite}
+@keyframes turbine{to{transform:rotate(360deg)}}
+@keyframes lightCycle{from{opacity:.52}to{opacity:1}}
+@keyframes waterShift{to{stroke-dashoffset:30}}
+@keyframes ripples{to{transform:translate(31px,6px)}}
+@keyframes riseSpark{from{transform:translateY(60px);opacity:0}40%{opacity:.9}to{transform:translate(24px,-290px);opacity:0}}
+#scanner,#deviceKey{border:1px solid #6fa7be55;background:#081527c4;color:var(--accent);font-size:12px;gap:6px;min-height:28px;padding:2px 7px}
+#deviceKey svg{width:21px;height:21px}
+#scanner:hover,#deviceKey:hover{background:#1b344c}
+.legend{flex-wrap:wrap}
+@media(max-width:1120px){#vista{opacity:.45}}
+@media(max-width:700px){#vista{opacity:.21}#scanner,#deviceKey{font-size:11px}}
+#scanner[aria-pressed=true]{color:#ffcb98;border-color:#dc975f88}
+#scanner[aria-pressed=false]{color:#a6bfd4}

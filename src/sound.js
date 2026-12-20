@@ -58,6 +58,15 @@ const audio=(()=>{
   const t=ctx.currentTime,pan=(x-3.5)*.11;
   const tone=(f,d,v,to=0,offset=0,attack=.016)=>note(fx,t+offset,f,d,v,'sine',attack,to,pan);
   // A low boot contact, a short scuff and a separate floating motor.
+  if(id==='flow'){air(fx,t,460,1880,.38,.16);air(fx,t+.11,1200,300,.4,.11)}
+  if(id==='jam'){tone(443,.38,.061,111);air(fx,t,2100,220,.37,.11)}
+  if(id==='flip'){tone(247,.34,.06,494);tone(494,.25,.053,247,.084)}
+  if(id==='link'){tone(122,.32,.11,89);tone(133,.36,.076,94,.22);tone(392,.94,.037,0,.37)}
+  if(id==='answer'){
+   for(const at of [.16,.34,.52,1.08,1.26]){
+    tone(224,.28,.092,155,at,.006);tone(485,.16,.029,330,at,.004)
+   }
+  }
   if(id==='radio'){
    air(fx,t,1650,490,.58,.085);
    tone(194,.96,.058,182,0,.09);

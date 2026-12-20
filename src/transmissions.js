@@ -74,10 +74,12 @@ function showTransmission(index){
  $('firstLine').textContent=first;
  $('secondLine').textContent=second;
  $('mission').textContent=mission;
+ if(ending&&links()===4)$('mission').textContent+=' Из четырёх капсул приходит один ответ. Три удара, пауза, ещё два. Наш старый знак «Я здесь».';
+ else if(!ending&&feature())$('mission').textContent+=' '+devices[feature()][1];
  $('continueStory').textContent=ending?'К итогам':s.turn||s.end?'Вернуться в отсек':'Войти в отсек →';
  $('transmission').showModal();
  $('transmission').scrollTop=0;
- audio.play('radio')
+ audio.play(ending&&links()===4?'answer':'radio')
 }
 function chapterStart(){
  if(story()&&!practice&&level%4===0)showTransmission(level/4)

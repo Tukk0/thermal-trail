@@ -84,7 +84,35 @@ async function testOldSave(){
  saves.clear();
  console.log('Legacy checkpoints at turn 0 and mid-room OK');
 }
+async function testSectorSaves(){
+ const key='thermal-trail-mayak-2';
+ for(const [n,field] of [[4,'flow'],[8,'jam'],[12,'flip'],[16,'link']]){
+  saves.clear();
+  let run=boot();
+  run('openRoom("campaign");$("transmission").close()');
+  run('historyRun=Array('+n+').fill({heat:100,turn:5,cans:1,log:true});enter('+n+');$("transmission").close()');
+  const checkpoint=JSON.parse(saves.get(key));
+  await run(`(async()=>{
+   const dest=area.${field},from=near(dest).find(i=>i!==s.d&&i!==area.to);
+   s={...s,p:from};
+   await act(options(s).find(a=>a.i===dest&&a.type==='walk'));
+   assert.ok(featureEvent(s))
+  })()`);
+  const after=saves.get(key);
+  run=boot();
+  run('openRoom("campaign");assert.equal(feature(),"'+field+'")');
+  assert.equal(saves.get(key),after);
+  run('assert.ok(prev);undo();assert.equal(s.heat,100);assert.ok(!s.pulsed&&!s.flipped&&!s.linked)');
+  delete checkpoint.sectorVersion;
+  saves.set(key,JSON.stringify(checkpoint));
+  run=boot();
+  run('openRoom("campaign");assert.ok(area.classic&&!feature());assert.equal(level,'+n+')')
+ }
+ saves.clear();
+ console.log('Sector saves, undo and legacy rules OK')
+}
 async function test(){
+ await testSectorSaves();
  await testOldSave();
  assert.equal(ids.has('adminBtn'),admin);
  if(admin)await testAdmin();

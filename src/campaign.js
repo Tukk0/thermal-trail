@@ -49,7 +49,7 @@ function record(){
  const old=records[level];
  if(!old||old.heat<s.heat||old.heat===s.heat&&old.turn>s.turn)records[level]={heat:s.heat,turn:s.turn};
 }
-function snapshot(){return {heat:s.heat,turn:s.turn,log:s.log,cans:countCans(s)}}
+function snapshot(){return {heat:s.heat,turn:s.turn,log:s.log,linked:!!s.linked,cans:countCans(s)}}
 function enter(n){
  configure(n);startHeat=historyRun.at(-1)?.heat??100;restart();chapterStart()
 }
@@ -61,7 +61,7 @@ function routeMenu(){if(busy)return;
  $('chapters').innerHTML=levels.map((a,i)=>{
   const r=run[i],start=i?run[i-1]?.heat:100,rec=records[i];
   return (i%4?'':'<h3>'+pad(1+i/4)+'  /  '+acts[i/4]+'</h3>')+
-  '<button data-level="'+i+'" '+(i>level?'disabled':'')+' class="'+(i===level?'current':'')+'">'+pad(i+1)+' · '+a.name+'<small>'+(r?start+' → '+r.heat+'%'+(r.log?'  ◆':''):i===level?'Сейчас · '+s.heat+'%':'От '+needs[i]+'%')+'</small></button>'+
+  '<button data-level="'+i+'" '+(i>level?'disabled':'')+' class="'+(i===level?'current':'')+'">'+pad(i+1)+' · '+a.name+'<small>'+(r?start+' → '+r.heat+'%'+(r.log?'  ◆':'')+(r.linked?'  ♥':''):i===level?'Сейчас · '+s.heat+'%':'От '+needs[i]+'%')+'</small></button>'+
   (rec?'<div style="font-size:12px;color:#a6c3d6;padding:2px 10px">Рекорд · '+rec.heat+'% тепла за '+rec.turn+' '+turns(rec.turn)+'.</div>':'')+
   (r?.log||i===level&&s.log?'<p>'+a.log+'</p>':'')
  }).join('');
@@ -86,6 +86,7 @@ function pickLevel(e){if(busy)return;
 $('routeBtn').onclick=routeMenu;$('chapters').onclick=$('levels').onclick=pickLevel;
 $('fresh').onclick=()=>returnTo(0);
 $('items').innerHTML=[
+ ...Object.entries(devices).map(([id,[label,info]])=>[id,label,info]),
  ['beam','Лазеры','Красный луч сработает в ближайший ход. Бирюзовый пунктир пропускает на один ход. Уходите с клетки до следующего разряда. Дрону лучи не вредят.'],
  ['can','Канистра','До +60% после оплаты шага, максимум 100%. Можно забрать и на последние 10%. Срабатывает один раз.'],
  ['tape','Запись экипажа','Необязательная цель. Соберите 20 записей за кампанию для особой концовки. Читайте их в «Маршруте».'],
@@ -118,11 +119,12 @@ function bulkhead(i){
   (edges?'<path d="'+edges+'" stroke="#2b485d" stroke-width="6"/><path d="'+edges+'" stroke="#6b9db7" stroke-width="2" stroke-dasharray="14 2"/>':'')
 }
 function obstacle(i){
- if(!isPod(i))return bulkheads()?bulkhead(i):use('crate')+use('edging');
+ if(!isPod(i))return bulkheads()?bulkhead(i):equipment(i);
  const n=level===17?pods[level].indexOf(i)+1:[1,2,3,4,5,6,8,9,10,7,11,12][level*3+pods[level].indexOf(i)];
  return use('cryo')+'<text x="40" y="68" text-anchor="middle" fill="'+(n===7?'#ffc884':'#c3edf7')+'" font-family="monospace" font-size="14" font-weight="bold">'+pad(n)+'</text>'
 }
 function station(){
+ setScenery();
 $('station').innerHTML='<rect width="640" height="640" fill="url(#tiles)"/>'+cells.map(i=>at(i,map[i]==='#'?obstacle(i):map[i]==='~'?use('ice'):vents.includes(i)?'<rect x="15" y="21" width="50" height="38" rx="4" fill="url(#grate)" stroke="#486878" stroke-width="2" opacity=".8"/>':i%7===1?'<path d="M13 57l9 9h26M64 34V15H47" fill="none" stroke="#a2cde1" opacity=".17" stroke-width="2"/>':'')).join('')+'<rect width="640" height="640" fill="url(#vignette)"/>'+at(exit,use('exitLight'))+at(exit,use(final()?'core':'gate'));
 }
 const directions={1:'вправо','-1':'влево',8:'вниз','-8':'вверх'};
@@ -164,11 +166,19 @@ function tip(){
  if(s.end==='win')return [final()?'Итоги кампании':'Отсек пройден',final()?'Откройте «Маршрут», чтобы прочитать собранные записи.':s.log?'Запись сохранена. Откройте «Маршрут», чтобы прочитать журнал экипажа.':'Вы можете повторить отсек, чтобы сохранить больше тепла или забрать запись.'];
  if(s.end)return ['Попробуйте ещё раз','При повторе у вас снова будет '+startHeat+'% тепла. Канистры вернутся на место.'];
  if(msg)return msg;
- if(laser(s.p,s.turn+1))return ['Уходите с луча','Лазер включится на этом ходу. Сойдите с клетки. Ожидание или бросок приманки приведут к поражению.'];
+ if(laser(s.p,s.turn+1,s))return ['Уходите с луча','Лазер включится на этом ходу. Сойдите с клетки. Ожидание или бросок приманки приведут к поражению.'];
  if(aim)return ['Куда бросить приманку?','Выберите оранжевую клетку рядом с дроном. Приманка удержит его там на три хода.'];
  if(startHeat<needs[level])return ['Не хватает тепла на маршрут','Вернитесь в предыдущий отсек через «Маршрут» и вынесите не меньше '+needs[level]+'%.'];
+ if(featureEvent(s)==='link'||featureEvent(s)==='jam')return featureHint();
+ if(featureEvent(s)==='flow')return ['След смыло','Течение перенесло вас ещё на одну клетку за тот же ход.'+(s.gain?' Канистра дала +'+s.gain+'%.':'')];
+ if(featureEvent(s)==='flip')return ['Фаза '+(s.flipped?'Б':'А'),'Цвета лучей сохранились. На следующем ходу можно пройти через пунктир.'];
+ if(s.jammed===1)return featureHint();
  if(area.id==='fork'&&s.p===35&&s.d===19)return ['Вы в двух шагах от поста','Сверните в сторону. На следующем ходу следопыт заметит отпечаток, который вы здесь оставите.'];
  if(area.id==='fork'&&s.d===27&&s.reason==='scent')return ['Он покинул пост','Теперь обойдите его сбоку. Не стойте на месте, пока он идёт по следу.'];
+ if(!s.turn&&feature()&&level%4===0){
+  if(area.flow!=null&&s.heat<=20)return ['Сначала за теплом','Сверните вправо, затем вверх за канистрой. Течение унесёт вас мимо неё.'];
+  return featureHint()
+ }
  if(!s.turn)return area.intro;
  if(s.gain)return ['Канистра  +'+s.gain+'%',s.heat===100?'Костюм полностью заряжен. Излишки тепла сгорают. Следующую канистру лучше взять позже.':'Тепло поступило в костюм. Следующий отсек вы начнёте с тем запасом, который донесёте до шлюза.'];
  if(s.heat===10)return ['Последний шаг','Нужно сразу попасть на канистру. Если её нет рядом, вернитесь на ход или повторите отсек.'];

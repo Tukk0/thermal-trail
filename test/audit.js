@@ -13,8 +13,8 @@ for(let n=0;n<levels.length;n++){
    let u=st;
    for(const a of path){
     assert.ok(options(u).some(o=>o.type===a.type&&o.i===a.i));let t=step(u,a);
-    assert.ok(dist(u.d,t.d)<=1&&map[t.d]!=='#'&&t.heat>0&&t.heat<=100&&t.trail.length<=3&&!laser(t.p,t.turn));
-    if(t.gain)assert.ok(full(u,a.i)&&!full(t,a.i));
+    assert.ok(dist(u.d,t.d)<=1&&map[t.d]!=='#'&&t.heat>0&&t.heat<=100&&t.trail.length<=3&&!laser(t.p,t.turn,t));
+    if(t.gain){assert.equal(t.p,land(a.i));assert.ok(full(u,t.p)&&!full(t,t.p))}
     u=t;
    }
    assert.equal(u.end,'win');assert.ok(u.access&&u.heat>=threshold);if(logs)assert.ok(u.log);

@@ -1,0 +1,72 @@
+<linearGradient id="serviceCase" x2=".28" y2="1">
+ <stop stop-color="#526077"/><stop offset=".18" stop-color="#293b50"/><stop offset=".84" stop-color="#162230"/><stop offset="1" stop-color="#091322"/>
+</linearGradient>
+<linearGradient id="pipeSteel" x2="1" y2="0">
+ <stop stop-color="#0b1c25"/><stop offset=".2" stop-color="#47727b"/><stop offset=".32" stop-color="#75a0a9"/><stop offset=".55" stop-color="#375462"/><stop offset=".9" stop-color="#142f3b"/><stop offset="1" stop-color="#061422"/>
+</linearGradient>
+<linearGradient id="copper" x2="1" y2="0">
+ <stop stop-color="#291926"/><stop offset=".28" stop-color="#bd7250"/><stop offset=".47" stop-color="#885445"/><stop offset=".81" stop-color="#482436"/><stop offset="1" stop-color="#231822"/>
+</linearGradient>
+<g id="casing">
+ <rect x="2" y="2" width="76" height="76" rx="8" fill="url(#serviceCase)" stroke="#071221" stroke-width="3"/>
+ <path d="M5 26V9L10 5H70L75 9V26" fill="none" stroke="#92bbd7" opacity=".54" stroke-width="2"/>
+ <rect x="9" y="10" width="62" height="60" rx="6" fill="#091727" stroke="#475c70"/>
+ <path d="M6 13h5m58 0h5M6 68h5m58 0h5" stroke="#91a4b8" stroke-width="3"/>
+</g>
+<g id="pipeCase">
+ <use href="#casing"/>
+ <rect x="15" y="6" width="17" height="67" fill="url(#pipeSteel)"/><rect x="35" y="6" width="28" height="67" fill="url(#pipeSteel)"/>
+ <path d="M13 18H65M13 61H65" stroke="#051e29" stroke-width="10"/><path d="M14 16H64M14 59H64" stroke="#526d77" stroke-width="5"/>
+ <path d="M40 23V55" stroke="#81dabf" opacity=".56" stroke-width="3"/>
+</g>
+<g id="valveCase">
+ <use href="#pipeCase"/>
+ <circle cx="40" cy="40" r="20" fill="#0b242d" stroke="#061820" stroke-width="5"/>
+ <circle cx="40" cy="40" r="17" fill="none" stroke="#59a198" stroke-width="5"/>
+ <path d="M40 22V58M22 40H58M28 28L52 52M28 52L52 28" stroke="#528c88" stroke-width="4"/>
+ <circle cx="40" cy="40" r="7" fill="#253b48" stroke="#80c2b9"/>
+</g>
+<g id="rackCase">
+ <use href="#casing"/>
+ <path d="M13 19H66M13 33H66M13 47H66M13 61H66" stroke="#2d405d" stroke-width="10"/>
+ <path d="M17 18H38M17 32H38M17 46H38M17 60H38" stroke="#111a33" stroke-width="5" stroke-dasharray="2 2"/>
+ <path d="M45 18H61M45 46H57M53 60H61M45 32H50" stroke="#7babff" stroke-width="3" stroke-dasharray="4 3" class="lamp"/>
+</g>
+<g id="dishCase">
+ <use href="#casing"/>
+ <circle cx="40" cy="40" r="26" fill="#152744" stroke="#465b80" stroke-width="3"/>
+ <path d="M19 54L50 22Q61 51 35 58Z" fill="#50678b" stroke="#91afcf" stroke-width="2"/>
+ <path d="M24 50L26 27L46 27M26 27L40 42" stroke="#a0bdd7" fill="none" stroke-width="3"/>
+ <circle cx="26" cy="27" r="4" fill="#90dbff"/>
+</g>
+<g id="coilCase">
+ <use href="#casing"/>
+ <path d="M24 10V70M56 10V70" stroke="#653878" stroke-width="18"/>
+ <path d="M24 11V69M56 11V69" stroke="#2f2248" stroke-width="22" stroke-dasharray="5 4"/>
+ <path d="M18 11V69M50 11V69" stroke="#be93de" stroke-width="3" stroke-dasharray="4 5"/>
+ <path d="M13 15H67M13 65H67" stroke="#5e5774" stroke-width="9"/>
+</g>
+<g id="fanCase">
+ <use href="#casing"/>
+ <circle cx="40" cy="40" r="28" fill="#19132c" stroke="#62537d" stroke-width="3"/>
+ <g fill="#685981" class="fan">
+  <path id="blade" d="M40 40Q30 32 34 17Q45 13 54 21Q39 23 40 40"/>
+  <use href="#blade" transform="rotate(60 40 40)"/><use href="#blade" transform="rotate(120 40 40)"/>
+  <use href="#blade" transform="rotate(180 40 40)"/><use href="#blade" transform="rotate(240 40 40)"/><use href="#blade" transform="rotate(300 40 40)"/>
+ </g>
+ <circle cx="40" cy="40" r="8" fill="#19172b" stroke="#ac8ec8" stroke-width="3"/>
+</g>
+<g id="heatCase">
+ <use href="#casing"/>
+ <rect x="12" y="11" width="56" height="58" rx="6" fill="#5b2a25"/>
+ <path d="M20 17V63M33 17V63M46 17V63M59 17V63" stroke="#f78847" class="lamp" stroke-width="4"/>
+ <path d="M13 16H67M13 28H67M13 40H67M13 52H67M13 64H67" stroke="#1b1623" stroke-width="7"/>
+</g>
+<g id="boilerCase">
+ <use href="#casing"/>
+ <rect x="14" y="9" width="52" height="62" rx="13" fill="url(#copper)"/>
+ <path d="M13 21H67M13 59H67" stroke="#221c29" stroke-width="8"/>
+ <path d="M13 19H67M13 57H67" stroke="#82625f" stroke-width="3"/>
+ <circle cx="40" cy="40" r="13" fill="#170f20" stroke="#504154" stroke-width="3"/>
+ <path d="M31 40A9 9 0 0 1 49 40M40 42L45 35" fill="none" stroke="#e5986c" stroke-width="2"/>
+</g>

@@ -16,7 +16,7 @@ function burst(i,c){
 function vector(i,j){return [(X(j)-X(i))*80,(Y(j)-Y(i))*80]}
 const pos=(x,y)=>'translate('+x+'px,'+y+'px)';
 async function animateTurn(before,next,a){
- const walk=a.type==='walk',lift=walk&&a.i!==next.p;
+ const walk=a.type==='walk',flow=walk&&a.i===area.flow,lift=walk&&map[a.i]==='O';
  const player=$('walker'),bot=$('hunter');
  const [dx,dy]=vector(before.p,a.i);
  const short=reduce();
@@ -25,7 +25,11 @@ async function animateTurn(before,next,a){
   const loot=$('loot'+next.p);
   if(loot)motion(loot,[{opacity:1},{opacity:0}],145);
   audio.play('step',X(next.p));
-  if(lift){
+  if(flow){
+   const [x,y]=vector(before.p,next.p);
+   motion(player,[{transform:pos(0,0)},{transform:pos(dx,dy),offset:.5},{transform:pos(x,y)}],330,'ease-in-out');
+   audio.play('flow');await pause(short?0:130)
+  }else if(lift){
    motion(player,[{transform:pos(0,0)},{transform:pos(dx,dy)+' scale(.25)',opacity:0}],160);
    audio.play('lift');await pause(short?35:165);
    const [x,y]=vector(before.p,next.p);
@@ -42,7 +46,11 @@ async function animateTurn(before,next,a){
  if(walk){
   const pickup=next.gain?'gain':next.log&&!before.log?'log':next.access&&!before.access?'key':map[next.p]==='~'?'ice':'';
   if(pickup){audio.play(pickup,X(next.p));burst(next.p,({gain:'#79ffd0',log:'#ffc3fa',key:'#aceaff',ice:'#cfffff'})[pickup]);}
-  if(!lift&&map[next.p]!=='~'&&map[before.p]!=='~'){
+  const event=featureEvent(next);
+  if(event&&event!=='flow'){
+   burst(next.p,({jam:'#95caff',flip:'#daafff',link:'#ff9481'})[event]);audio.play(event)
+  }
+  if(!lift&&!flow&&map[next.p]!=='~'&&map[before.p]!=='~'){
    $('foot').innerHTML=at(before.p,turn(next.p-before.p,use('prints')));
    motion($('foot'),[{opacity:0},{opacity:.94}],115);
   }

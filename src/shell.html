@@ -1,11 +1,12 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тепловой след · Операция «Маяк»</title>
-<style>{{style}}</style></head><body><div id="cosmos" aria-hidden="true">{{stars}}<div id="horizon"></div></div>
+<style>{{style}}</style></head><body><div id="cosmos" aria-hidden="true">{{stars}}<div id="horizon"></div><div id="vista"></div></div>
 <main><header><button id="homeBtn" class="ghost">← Меню</button><div class="brand">{{mark}}<div>ТЕПЛОВОЙ <span>СЛЕД</span></div></div><span id="count"></span>{{adminButton}}<select id="theme" title="Музыкальная тема" aria-label="Музыкальная тема"><option value="0">Орбита</option><option value="1">Сияние</option></select><button class="ghost" id="music" aria-label="Музыка"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 17V5L21 2V16H19V7L10 9V18H8Z"/><ellipse cx="6" cy="18" rx="4" ry="3"/><ellipse cx="17" cy="16" rx="4" ry="3"/></svg></button><button class="ghost" id="sound" aria-label="Звуки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9H6L11 5V19L6 15H3Z" fill="currentColor"/><path d="M15 8Q19 12 15 16M18 5Q25 12 18 19"/></svg></button><button class="ghost" id="routeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5L9 2L15 5L21 2V19L15 22L9 19L3 22ZM9 2V19M15 5V22"/></svg>Маршрут</button><button id="help" class="ghost">Как играть</button></header>
 {{lobby}}
 <div id="game" hidden><nav id="levels" aria-label="Выбор отсека"></nav>
 <div class="layout"><div class="screen"><div id="frame">
 <svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="group" aria-label="Поле восемь на восемь. Ходите стрелками или нажимайте на соседние клетки.">
 <defs>
+{{devices}}
 <linearGradient id="floor" x2=".28" y2="1"><stop stop-color="#2a4459"/><stop offset="1" stop-color="#142839"/></linearGradient>
 <linearGradient id="steel" x2=".15" y2="1"><stop stop-color="#8199a9"/><stop offset=".25" stop-color="#506b80"/><stop offset="1" stop-color="#233c4e"/></linearGradient>
 <linearGradient id="white" x2=".4" y2="1"><stop stop-color="#ffffff"/><stop offset=".6" stop-color="#b2daed"/><stop offset="1" stop-color="#5a819f"/></linearGradient>
@@ -83,7 +84,7 @@
 </svg>
 <span hidden id="toast"></span><div id="result" role="status" hidden><div class="box"><div class="kicker" id="score"></div><h2 id="outcome"></h2><p id="reason"></p><p id="logLine"></p><button id="next">Следующий отсек</button><div class="controls"><button id="retry">Ещё раз</button><button id="rewind">Отменить ход</button></div><button id="leaveRoom" class="ghost">Выйти в меню</button></div></div>
 </div>
-<div class="legend"><span><i class="dot" style="--c:#73ebff"></i>Вы</span><span><i class="dot" id="droneKey"></i><b id="model">Дрон</b></span><span><i class="dot" style="--c:#ff9238"></i>Ваш след</span><span id="liftKey" hidden><svg viewBox="0 0 80 80"><use href="#lift"/></svg>Лифт</span><span id="hazard" hidden>Луч — стоп <i>··· проход</i></span><span id="coldKey" hidden>❄ Поток</span><span><i class="dot" style="--c:#ffd675"></i><b id="goalKey">Шлюз</b></span></div></div>
+<div class="legend"><button id="scanner" hidden title="Оставшиеся ходы на отпечатках и цель дрона"></button><button id="deviceKey" hidden></button><span><i class="dot" style="--c:#73ebff"></i>Вы</span><span><i class="dot" id="droneKey"></i><b id="model">Дрон</b></span><span><i class="dot" style="--c:#ff9238"></i>Ваш след</span><span id="liftKey" hidden><svg viewBox="0 0 80 80"><use href="#lift"/></svg>Лифт</span><span id="hazard" hidden>Луч — стоп <i>··· проход</i></span><span id="coldKey" hidden>❄ Поток</span><span><i class="dot" style="--c:#ffd675"></i><b id="goalKey">Шлюз</b></span></div></div>
 <aside>
 <div class="intro"><div class="row"><button class="kicker" id="subtitle"></button><div class="mono" id="turn"></div></div>
 <h1 id="area">Крио-4</h1><p id="goal" class="goal">Дойдите до <b class="gold">жёлтого шлюза</b>, пока не кончилось тепло. Не дайте дрону себя поймать.</p></div>
@@ -97,7 +98,7 @@
 <p>В обучении и испытаниях у каждого уровня свой запас тепла. В кампании пройдите 20 отсеков и передайте реактору тепло костюма. Нажмите на название главы над названием отсека, чтобы перечитать сводку. Белая риска на шкале показывает, сколько тепла нужно сохранить после шага в шлюз. При нехватке тепла можно сразу отменить ход или переиграть отсек.</p>
 <p>Для финала со всеми записями ориентируйтесь на второй порог, если он указан. Запас переходит между отсеками без изменений. Музыка и эффекты включаются после первого действия. Вверху можно выбрать «Орбиту» или «Сияние» и отдельно отключить музыку и эффекты.</p>
 <p><b>Ходите на одну клетку</b> по горизонтали или вертикали мышью, касанием или стрелками. Шаг и ожидание стоят 10%. Красная рамка предупреждает о гибели.</p>
-<p><b>За вами летит дрон.</b> Красная стрелка показывает его ответ на ожидание. Наведите курсор на клетку, чтобы увидеть его ответ на ваш ход. Дрон летит к приманке, затем ищет вас по соседству, затем идёт по свежим следам. Даже самый бледный след ещё заметен дрону. Он исчезнет только после хода дрона. Следопыт чувствует след за две клетки.</p>
+<p><b>За вами летит дрон.</b> Красная стрелка показывает его ответ на ожидание. Наведите курсор на клетку, чтобы увидеть его ответ на ваш ход. Дрон летит к приманке, затем ищет вас по соседству, затем идёт по свежим следам. Даже самый бледный след ещё заметен дрону. Он исчезнет только после хода дрона. Следопыт чувствует след за две клетки. В первой главе и уроке «Ложный след» сканер показывает, сколько ходов останется виден отпечаток. Оранжевые уголки отмечают след, который выберет дрон.</p>
 <p><b>Приманка</b> стоит 30% и удерживает дрона три хода, включая бросок. Выберите клетку рядом с ним. Приманку можно бросить один раз за уровень, если она доступна. Один ход за уровень можно отменить.</p>
 <p><b>Три подсказки.</b> «К выходу» ищет короткий путь. «С запасом» учитывает и длину пути, и остаток тепла. «За записью» ведёт через кассету к выходу. Белая рамка показывает следующий ход.</p>
 <div id="items"></div>

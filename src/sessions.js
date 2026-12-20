@@ -21,7 +21,7 @@ function readSave(kind,n=0){
 function persist(){
  if(!playing||practice)return;
  const k=slot(mode,level);
- const data={layout:area.id,state:s,prev,undo:canUndo,records:{...records},run:historyRun.slice()};
+ const data={classic:!!area.classic,sectorVersion:1,layout:area.id,state:s,prev,undo:canUndo,records:{...records},run:historyRun.slice()};
  memory.set(k,data);
  try{localStorage.setItem(k,JSON.stringify(data));savedOK=true}catch{savedOK=false}
 }
@@ -36,6 +36,12 @@ function openRoom(kind,n=0,test=false,heat=100){
  mode=kind;
  historyRun=story()&&Array.isArray(data?.run)&&levels[data.run.length]?data.run.slice():[];
  configure(story()&&!practice?historyRun.length:n,pack);
+ // A saved move and its undo must use the rules they were made with.
+ if(story()&&level>=4&&data?.state&&(data.classic||!data.sectorVersion)){
+  const classic={...area,classic:true};
+  for(const name of ['flow','to','jam','flip','link'])delete classic[name];
+  configure(level,{[level]:classic})
+ }
  // Preserve the exact board under an in-flight save from the previous release.
  if(area.id==='fork'&&data?.state&&data.layout!=='fork'){
   const legacy={...area,id:'old-fork',noLure:false,route:[28],
@@ -76,7 +82,7 @@ function sideTip(){
  if(s.end)return ['Попробуйте ещё раз',s.end==='timeout'?'Пройдите барьеры за '+area.limit+' ходов.':'Нажмите «Ещё раз» или отмените ход.'];
  if(msg)return msg;
  if(aim)return area.id==='decoy'?['Бросьте над часовым','Выберите верхний оранжевый круг.']:['Выберите цель','Нажмите на оранжевую клетку рядом с дроном.'];
- if(laser(s.p,s.turn+1))return ['Уходите с луча','На следующем ходу лазер включится. Не стойте на месте.'];
+ if(laser(s.p,s.turn+1,s))return ['Уходите с луча','На следующем ходу лазер включится. Не стойте на месте.'];
  if(!s.turn)return area.intro;
  if(area.id==='trail'){
   if(s.p===45)return ['Он летит к следу','Ещё шаг вправо. Если остановиться, дрон сократит расстояние.'];
