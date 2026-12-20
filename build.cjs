@@ -3,7 +3,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 const read = file => fs.readFileSync('src/' + file, 'utf8');
-const core = read('levels.js') + read('engine.js');
+const core = read('levels.js') + read('missions.js') + read('engine.js');
 const runCore = script => vm.runInNewContext(core + '\n' + script, { console, require, performance });
 
 // Compute minimum viable entry heat backwards, including the all-recordings route.
@@ -30,10 +30,12 @@ function calculateThresholds() {
 const thresholds = runCore('(' + calculateThresholds.toString() + ')()');
 const reserves = 'const ' + Object.entries(thresholds)
   .map(([k, v]) => k + '=' + JSON.stringify(v)).join(',') + ';\n';
-const script = core + reserves + ['campaign.js', 'sound.js', 'effects.js', 'play.js'].map(read).join('');
+const script = core + reserves + ['sessions.js', 'campaign.js', 'sound.js', 'effects.js', 'lobby.js', 'play.js'].map(read).join('');
 new vm.Script(script);
 const html = read('shell.html')
-  .replace('{{style}}', () => read('game.css'))
+  .replace('{{style}}', () => read('game.css') + read('lobby.css'))
+  .replace('{{cover}}', () => 'data:image/webp;base64,' + fs.readFileSync('src/station.webp').toString('base64'))
+  .replace('{{lobby}}', () => read('lobby.html'))
   .replace('{{stars}}', () => read('stars.svg'))
   .replace('{{script}}', () => script);
 

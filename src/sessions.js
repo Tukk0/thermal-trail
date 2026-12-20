@@ -1,0 +1,90 @@
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const collections={campaign:levels,training:lessons,special:challenges};
+const campaignKey='thermal-trail-mayak-2';
+const memory=new Map();
+let mode='campaign',playing=false,savedOK=true;
+let historyRun=[],startHeat=100,s=initial(),prev=null,canUndo=true,aim=false,advice=null,msg=null,hover=null,records={};
+const story=()=>mode==='campaign';
+const final=()=>story()&&level===levels.length-1;
+const reserve=()=>story()?needs[level+1]:area.reserve||10;
+const success=()=>s.end==='win'&&s.heat>=reserve();
+const slot=(kind,n)=>kind==='campaign'?campaignKey:'mayak-'+kind+'-'+collections[kind][n].id;
+
+function readSave(kind,n=0){
+ const k=slot(kind,n);
+ if(!memory.has(k)){
+  try{memory.set(k,JSON.parse(localStorage.getItem(k)))}catch{savedOK=false}
+ }
+ return memory.get(k)
+}
+function persist(){
+ if(!playing)return;
+ const k=slot(mode,level);
+ const data={state:s,prev,undo:canUndo,records:{...records},run:historyRun.slice()};
+ memory.set(k,data);
+ try{localStorage.setItem(k,JSON.stringify(data));savedOK=true}catch{savedOK=false}
+}
+function openRoom(kind,n=0){
+ if(busy)return;
+ const pack=collections[kind];
+ if(!pack?.[n])return;
+ const data=readSave(kind,n);
+ mode=kind;
+ historyRun=story()&&Array.isArray(data?.run)&&levels[data.run.length]?data.run.slice():[];
+ configure(story()?historyRun.length:n,pack);
+ startHeat=story()?historyRun.at(-1)?.heat??100:area.heat;
+ records={...data?.records};
+ const resume=data?.state&&(story()||!data.state.end)&&data.state.heat>=0&&data.state.p>=0&&data.state.p<64;
+ s=resume?data.state:initial(startHeat);
+ prev=resume?data.prev:null;
+ canUndo=resume?data.undo!==false:true;
+ playing=true;
+ document.body.dataset.view='game';
+ document.body.dataset.mode=kind;
+ $('game').hidden=false;
+ $('lobby').hidden=true;
+ clearUI();menu();station();draw();persist();
+}
+function sideRecord(kind,n){
+ return readSave(kind,n)?.records?.[n]
+}
+function selectSide(n){
+ if(!story()&&n!==level)openRoom(mode,n)
+}
+function nextSide(){
+ const pack=collections[mode];
+ if(level+1<pack.length)openRoom(mode,level+1);
+ else showHome(mode==='special'?'special':'home')
+}
+function sideTip(){
+ if(s.end==='win'){
+  if(!success())return ['Мало тепла','Нужен остаток '+reserve()+'%. Смените маршрут и соберите канистру ближе к выходу.'];
+  return [mode==='training'?'Урок пройден':'Испытание пройдено',area.id==='decoy'?'Теперь вы готовы к операции «Маяк».':'Результат не влияет на кампанию.']
+ }
+ if(s.end)return ['Попробуйте ещё раз',s.end==='timeout'?'Пройдите барьеры за '+area.limit+' ходов.':'Нажмите «Ещё раз» или отмените ход.'];
+ if(msg)return msg;
+ if(aim)return area.id==='decoy'?['Бросьте над часовым','Выберите верхний оранжевый круг.']:['Выберите цель','Нажмите на оранжевую клетку рядом с дроном.'];
+ if(laser(s.p,s.turn+1))return ['Уходите с луча','На следующем ходу лазер включится. Не стойте на месте.'];
+ if(!s.turn)return area.intro;
+ if(s.gain)return ['Канистра  +'+s.gain+'%',area.id==='fuel'?'Теперь двигайтесь вправо и вниз к шлюзу.':'Сверх 100% костюм не заряжается. До выхода нужно донести '+reserve()+'%.'];
+ if(area.id==='steps')return ['К шлюзу','Идите по подсвеченным клеткам. Ящики перекрывают путь.'];
+ if(area.id==='fuel')return countCans(s)?['Тепла достаточно','Двигайтесь вправо до шлюза.']:['За канистрой','Доберитесь до зелёной канистры до того, как тепло закончится.'];
+ if(area.id==='decoy'&&s.used)return ['Путь свободен','Идите вправо без остановок. Когда приманка погаснет, дрон полетит за вами.'];
+ if(area.requireLog)return [unlocked(s)?'Замок открыт':'Двойной замок',unlocked(s)?'Теперь к шлюзу.':s.access?'Осталось забрать кассету.':s.log?'Осталось забрать карту.':'Для выхода нужны карта и кассета.'];
+ if(area.rush)return [s.turn%2?'Сейчас два шага':'Сейчас один шаг','Наведите на клетку, чтобы увидеть путь дрона. На чётном ходу он может преодолеть две клетки.'];
+ if(s.last.type==='walk'&&map[s.p]==='~')return ['След исчез','Поток стёр след. Дрон вернётся к патрулю, если не увидит вас рядом.'];
+ return area.intro
+}
+function sideResult(){
+ const win=success(),last=level===collections[mode].length-1,training=mode==='training';
+ const reasons={timeout:['Время вышло','Пройдите барьеры за '+area.limit+' ходов.'],caught:['Дрон вас поймал','Сверьтесь с красными стрелками перед ходом.'],laser:['Лазер пробил костюм','Пересекайте барьер, когда виден бирюзовый пунктир.'],cold:['Вы замёрзли','Не расходуйте последнее тепло до выхода.'],win:['Недостаточно тепла','У шлюза нужно оставить '+reserve()+'%.']};
+ $('outcome').textContent=win?(training?(last?'Обучение завершено':'Урок пройден'):'Испытание пройдено'):reasons[s.end][0];
+ $('reason').textContent=win?(training?['Вы научились двигаться. Теперь попробуйте пополнить запас тепла.','Вы пополнили запас тепла и добрались до шлюза. Дальше вас ждёт часовой.','Движение, тепло и приманка освоены. Можно отправляться в кампанию.'][level]:'Лучший результат в этом испытании — '+records[level].heat+'% тепла за '+records[level].turn+' '+turns(records[level].turn)+'.'):reasons[s.end][1];
+ $('score').textContent='Ходов '+s.turn+'   /   Тепло '+s.heat+'%';
+ $('logLine').hidden=true;
+ $('next').hidden=!win;
+ $('next').textContent=last?(training?'В главное меню':'К испытаниям'):'Дальше · '+collections[mode][level+1].name+' →';
+ $('rewind').hidden=!prev||!canUndo;
+ $('retry').textContent=win?'Повторить':'Ещё раз'
+}

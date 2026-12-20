@@ -1,31 +1,30 @@
-const $=id=>document.getElementById(id);
-const storageKey='thermal-trail-mayak-2';
-let historyRun=[],startHeat=100,s=initial(),prev=null,canUndo=true,aim=false,advice=null,msg=null,hover=null,savedOK=true,records={};
-const final=()=>level===levels.length-1;
-const pad=n=>String(n).padStart(2,'0');
 const countLogs=()=>historyRun.filter(r=>r.log).length+Number(s.log);
 const countCans=u=>u.taken.toString(2).split('1').length-1;
 const totalTurns=()=>historyRun.reduce((sum,r)=>sum+r.turn,s.turn);
 const icon=id=>'<svg aria-hidden="true" viewBox="0 0 80 80"><use href="#'+id+'"/></svg>';
-try{
- const data=JSON.parse(localStorage.getItem(storageKey));
- if(data&&Array.isArray(data.run)&&levels[data.run.length]&&data.state&&data.state.heat>=0){
-  historyRun=data.run;configure(historyRun.length);startHeat=historyRun.at(-1)?.heat??100;
-  records=data.records||{};s=data.state;prev=data.prev;canUndo=data.undo;
- }
-}catch{savedOK=false}
-function persist(){
- try{localStorage.setItem(storageKey,JSON.stringify({run:historyRun,state:s,prev,undo:canUndo,records}));savedOK=true}
- catch{savedOK=false}
-}
 function menu(){
- const won=s.end==='win'&&s.heat>=needs[level+1],act=Math.floor(level/4);
+ const won=success(),act=story()?Math.floor(level/4):area.chapter||0;
+ $('routeBtn').hidden=mode==='training';
+ $('routeBtn').lastChild.textContent=story()?'Маршрут':'Испытания';
+ $('droneKey').parentElement.hidden=s.d<0;
+ $('lure').hidden=s.d<0||!!area.noLure;
+ $('supply').hidden=!cans.length;
+ $('logNum').hidden=archive<0;
+ $('gear').hidden=!cans.length&&key<0&&archive<0;
+ $('warm').hidden=!story();
  document.body.dataset.act=act;
  const colors=[['#2a4459','#142839'],['#255055','#102e36'],['#38435c','#191f3a'],['#4a3958','#271b35'],['#564149','#261c2b']][act];
  $('floor').children[0].setAttribute('stop-color',colors[0]);$('floor').children[1].setAttribute('stop-color',colors[1]);
+ if(!story()){
+  const pack=collections[mode],name=mode==='training'?'Обучение':'Испытания';
+  $('levels').innerHTML=pack.map((a,i)=>'<button data-level="'+i+'" title="'+a.name+'" '+(i===level?'aria-current="step"':'')+' class="'+(sideRecord(mode,i)||i===level&&won?'done':'')+'"><b>'+pad(i+1)+'</b><span>'+a.name+'</span></button>').join('');
+  $('count').textContent=name+' / '+(level+1)+' из '+pack.length;
+  $('subtitle').textContent=pad(level+1)+' / '+area.label;
+ }else{
  $('levels').innerHTML=levels.map((a,i)=>'<button data-level="'+i+'" title="'+pad(i+1)+' · '+a.name+'" aria-label="Отсек '+(i+1)+' '+a.name+'" '+(level===i?'aria-current="step"':'')+(i>level?' disabled':'')+' class="'+(i<level||i===level&&won?'done':'')+'"><b>'+(i<level?'✓':pad(i+1))+'</b></button>').join('');
  $('count').textContent='МАЯК   /   '+pad(level+1)+' из 20';
  $('subtitle').textContent=pad(level+1)+' / '+acts[act];
+ }
  $('area').textContent=area.name;
  document.title=area.name+' · Тепловой след';
  $('goal').innerHTML=area.goal.replace('жёлтого шлюза','<b class="gold">жёлтого шлюза</b>').replace('в реактор','в <b class="gold">реактор</b>');
@@ -36,6 +35,10 @@ function menu(){
  $('fees').textContent='Шаг −10%  ·  Приманка −30%'+(map.includes('~')?'  ·  Поток −20%':'  ·  В шлюзе +0%');
  $('hazard').hidden=!/[xX]/.test(map);
  $('target').textContent=final()?'Реактор · нужно 10%':'После выхода нужно '+needs[level+1]+'%'+(storyNeeds[level+1]>needs[level+1]?'   ·   Все записи '+storyNeeds[level+1]+'%':'');
+ if(!story()){
+  $('fees').textContent='Шаг −10%'+(s.d>=0&&!area.noLure?'  ·  Приманка −30%':'')+(map.includes('~')?'  ·  Поток −20%':'');
+  $('target').textContent=area.limit?'Лимит · '+area.limit+' ходов':area.reserve?'После выхода нужно '+reserve()+'%':area.rush?'Дрон ускоряется на чётных ходах':area.requireLog?'Соберите карту и кассету':'У шлюза должно остаться тепло';
+ }
  $('record').textContent='На входе '+startHeat+'%';
 }
 function record(){
@@ -47,6 +50,7 @@ function enter(n){
  configure(n);startHeat=historyRun.at(-1)?.heat??100;restart()
 }
 function routeMenu(){if(busy)return;
+ if(!story())return showHome('special');
  const won=s.end==='win'&&s.heat>=needs[level+1],run=won?[...historyRun,snapshot()]:historyRun;
  $('summary').textContent='Пройдено '+run.length+' из 20   ·   Ходов '+totalTurns()+'   ·   Записей '+countLogs()+' из 20. Соберите все записи за одну кампанию, чтобы передать сигнал спасателям.';
  $('chapters').innerHTML=levels.map((a,i)=>{
@@ -69,6 +73,7 @@ function returnTo(n){
 function pickLevel(e){if(busy)return;
  const b=e.target.closest('button[data-level]');if(!b)return;
  const n=Number(b.dataset.level);
+ if(!story())return selectSide(n);
  if(n<level)returnTo(n);
  else if(n===level){if($('route').open)$('route').close();else routeMenu()}
 }
@@ -97,12 +102,22 @@ $('station').innerHTML='<rect width="640" height="640" fill="url(#tiles)"/>'+cel
 }
 const directions={1:'вправо','-1':'влево',8:'вниз','-8':'вверх'};
 const same=(a,b)=>a&&b&&a.type===b.type&&a.i===b.i;
-const possible=()=>options(s).filter(a=>a.type===(aim?'lure':'walk'));
+// Preview states are immutable and can be reused until a move or undo.
+const previews=new WeakMap();
+function previewTurn(){
+ if(!previews.has(s)){
+  const actions=options(s),wait=actions.find(a=>a.type==='wait');
+  const results=new Map(actions.map(a=>[a,step(s,a)]));
+  previews.set(s,{walk:actions.filter(a=>a.type==='walk'),lure:actions.filter(a=>a.type==='lure'),wait:results.get(wait),results});
+ }
+ return previews.get(s)
+}
+const possible=()=>previewTurn()[aim?'lure':'walk'];
 const turns=n=>n%100>=11&&n%100<=14?'ходов':n%10===1?'ход':n%10>=2&&n%10<=4?'хода':'ходов';
 function recommend(logs=false,warm=false){
  if(s.end||busy)return;
  clearUI();
- const threshold=logs?storyNeeds[level+1]:needs[level+1];
+ const threshold=logs&&story()?storyNeeds[level+1]:reserve();
  let path=solve(s,logs,warm,threshold),limited=false;
  if(logs&&!path){
   path=solve(s,true,false,needs[level+1]);limited=!!path
@@ -118,6 +133,7 @@ function recommend(logs=false,warm=false){
  draw()
 }
 function tip(){
+ if(!story())return sideTip();
  if(s.end==='win'&&s.heat<needs[level+1])return ['Не хватает '+(needs[level+1]-s.heat)+'% тепла','Повторите отсек. «С запасом» поможет найти путь с достаточным остатком.'];
  if(s.end==='win')return [final()?'Итоги кампании':'Отсек пройден',final()?'Откройте «Маршрут», чтобы прочитать собранные записи.':s.log?'Запись сохранена. Откройте «Маршрут», чтобы прочитать журнал экипажа.':'Вы можете повторить отсек, чтобы сохранить больше тепла или забрать запись.'];
  if(s.end)return ['Попробуйте ещё раз','При повторе у вас снова будет '+startHeat+'% тепла. Канистры вернутся на место.'];

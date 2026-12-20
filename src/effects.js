@@ -18,7 +18,7 @@ const pos=(x,y)=>'translate('+x+'px,'+y+'px)';
 async function animateTurn(before,next,a){
  const walk=a.type==='walk',lift=walk&&a.i!==next.p;
  const player=$('walker'),bot=$('hunter');
- const [dx,dy]=vector(before.p,a.i),[bx,by]=vector(before.d,next.d);
+ const [dx,dy]=vector(before.p,a.i);
  const short=reduce();
  $('turn').textContent=walk?'Ваш шаг':a.type==='wait'?'Ожидание':'Бросок';
  if(walk){
@@ -49,21 +49,29 @@ async function animateTurn(before,next,a){
  }
  $('heat').textContent=next.heat+'%';meter(next.heat);
  await pause(short?70:84);
- $('turn').textContent='Ход дрона';
- if(next.d!==before.d){
-  audio.play('drone',X(next.d));
-  motion(bot,[{transform:pos(0,0)},{transform:pos(bx*.72,by*.72-4)+' rotate('+Math.sign(bx)*-9+'deg)'},{transform:pos(bx,by)}],205,'cubic-bezier(.4,.02,.15,.98)');
- }else motion(bot,[{filter:'brightness(1)'},{filter:'brightness(1.8)'},{filter:'brightness(1)'}],160);
- await pause(short?70:210);
+ if(before.d>=0){
+  const route=area.rush&&next.turn%2===0&&next.mid!==next.p?[next.mid,next.d]:[next.d];
+  let from=before.d;
+  for(const [index,to] of route.entries()){
+   $('turn').textContent=route.length===1?'Ход дрона':'Дрон · '+(index+1)+'/2';
+   const [x,y]=vector(before.d,from),[bx,by]=vector(before.d,to);
+   if(to!==from){
+    audio.play('drone',X(to));
+    motion(bot,[{transform:pos(x,y)},{transform:pos(x+(bx-x)*.72,y+(by-y)*.72-4)+' rotate('+Math.sign(bx-x)*-9+'deg)'},{transform:pos(bx,by)}],205,'cubic-bezier(.4,.02,.15,.98)');
+   }else motion(bot,[{filter:'brightness(1)'},{filter:'brightness(1.8)'},{filter:'brightness(1)'}],160);
+   await pause(short?70:210);
+   from=to;
+  }
+ }
  if(next.end){
-  audio.play(next.end==='win'?(final()?'finish':next.heat<needs[level+1]?'warn':'win'):next.end);
+  audio.play(next.end==='win'?(final()?'finish':next.heat<reserve()?'warn':'win'):next.end);
   burst(next.p,next.end==='win'?'#ffde87':'#ff747e');
   await pause(short?10:160);
  }else if(next.heat<=20&&before.heat>20)audio.play('warn');
 }
 function meter(h){
  if(!$('bar').children.length)$('bar').innerHTML='<i></i>'.repeat(10);
- [...$('bar').children].forEach((b,i)=>{b.classList.toggle('on',i*10<h);b.classList.toggle('target',(i+1)*10===needs[level+1])})
+ [...$('bar').children].forEach((b,i)=>{b.classList.toggle('on',i*10<h);b.classList.toggle('target',(i+1)*10===reserve())})
 }
 function laserSprite(hot){
  const color=hot?'#ff556f':'#65eed7';
