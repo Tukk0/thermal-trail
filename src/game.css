@@ -143,7 +143,7 @@ nav button:nth-child(4n+1):not(:first-child):after{height:9px;width:5px;left:-2p
 #music,#sound{padding:7px 8px;position:relative;color:var(--accent)}
 #music svg,#sound svg{width:19px;height:19px}
 #music[aria-pressed=false],#sound[aria-pressed=false]{color:#8f9bae}
-button[aria-pressed=false]:after{content:'';width:22px;height:2px;position:absolute;background:currentColor;transform:rotate(-45deg);box-shadow:0 1px 2px #07111c}
+#music[aria-pressed=false]:after,#sound[aria-pressed=false]:after{content:'';width:22px;height:2px;position:absolute;background:#ffb071;transform:rotate(-45deg);box-shadow:0 0 0 1px #07111c;pointer-events:none}
 #frame{box-shadow:0 14px 60px #010811c9,inset 0 0 0 3px #162538,inset 0 0 0 5px #344c60,0 0 34px rgba(var(--atmos),.14);border-color:#678198}
 #frame:before,#frame:after{content:'';z-index:1;pointer-events:none;position:absolute;left:8%;top:3px;right:8%;height:2px;background:linear-gradient(90deg,var(--accent) 0% 12%,transparent 12% 88%,var(--accent) 88%);filter:drop-shadow(0 0 4px var(--accent))}
 #frame:after{top:auto;bottom:3px}

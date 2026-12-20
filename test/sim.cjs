@@ -12,7 +12,7 @@ function boot(){
     classList:{toggle(){},remove(){},add(){}},addEventListener(){},showModal(){this.open=true},close(){this.open=false}}
   },addEventListener(){}
  };
- const ctx=vm.createContext({document,assert,console,localStorage:{getItem:k=>saves.get(k)??null,setItem:(k,v)=>saves.set(k,v)}});
+ const ctx=vm.createContext({document,window:{},assert,console,localStorage:{getItem:k=>saves.get(k)??null,setItem:(k,v)=>saves.set(k,v)}});
  vm.runInContext(script+'\nanimateTurn=async()=>{};assert.equal(playing,false);',ctx);
  return s=>vm.runInContext(s,ctx);
 }
@@ -20,6 +20,14 @@ async function finish(run,params='false'){
  await run('(async()=>{while(!s.end){recommend('+params+');assert.ok(advice,area.name+" "+s.heat+" "+msg);await act(advice)}assert.equal(s.end,"win");assert.ok(success());})();');
 }
 async function test(){
+ // Muting music stays independent of the selected theme and the effects switch.
+ const muted=boot();
+ muted('$("music").onclick();$("theme").onchange({target:{value:"1"}});openRoom("training");showHome()');
+ assert.deepEqual(JSON.parse(saves.get('mayak-sound')),{music:false,sound:true,theme:1});
+ const restored=boot();
+ restored('assert.equal($("music").title,"Включить музыку");assert.equal($("theme").value,"1");$("sound").onclick();$("music").onclick()');
+ assert.deepEqual(JSON.parse(saves.get('mayak-sound')),{music:true,sound:false,theme:1});
+ console.log('Music mute, theme and effects settings OK');
  for(const variant of ['false','false,true','true']){
   saves.clear();let run=boot();
   run('openRoom("campaign")');

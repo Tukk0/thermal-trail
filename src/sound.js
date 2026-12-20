@@ -1,6 +1,6 @@
 // The score and every effect are synthesized locally after the first gesture.
 const audio=(()=>{
- let ctx,score,channel,fx,echo,noise,clock,beat=0,next=0;
+ let ctx,master,score,channel,fx,noise,beat=0,next=0;
  let prefs={music:true,sound:true,theme:0};
  try{Object.assign(prefs,JSON.parse(localStorage.getItem('mayak-sound'))||{})}catch{}
  prefs.theme=prefs.theme===1?1:0;
@@ -26,9 +26,27 @@ const audio=(()=>{
    old.gain.cancelScheduledValues(t);old.gain.setTargetAtTime(0,t,.115);
    setTimeout(()=>old.disconnect(),1300)
   }
-  channel=ctx.createGain();channel.connect(score);
+  channel=ctx.createGain();channel.connect(score.input);
   channel.gain.setValueAtTime(.001,t);channel.gain.setTargetAtTime(1,t,.105);
   beat=0;next=t+.045
+ }
+ // Dry notes and delay returns share a final fader. Effects bypass it.
+ function startMusic(){
+  const input=ctx.createGain(),echo=ctx.createDelay(),wet=ctx.createGain(),out=ctx.createGain();
+  echo.delayTime.value=.56;wet.gain.value=.23;out.gain.value=.43;
+  input.connect(out);input.connect(echo).connect(wet).connect(out);wet.connect(echo);
+  out.connect(master);
+  score={input,echo,wet,out,clock:setInterval(schedule,105)};
+  resetChannel();schedule()
+ }
+ function stopMusic(){
+  const {input,echo,wet,out,clock}=score,t=ctx.currentTime;
+  clearInterval(clock);
+  score=channel=null;
+  out.gain.setValueAtTime(out.gain.value,t);
+  out.gain.linearRampToValueAtTime(0,t+.015);
+  // Retire only this mix, even if the player switches back on immediately.
+  setTimeout(()=>{out.disconnect();input.disconnect();echo.disconnect();wet.disconnect()},60)
  }
  // Сияние: rolling 6/8 with a felt piano and a slow counter-melody.
  const nocturne=[
@@ -62,7 +80,7 @@ const audio=(()=>{
  }
  const chords=[[38,45,53,60,64],[34,41,50,57,60],[41,48,55,57,64],[36,43,52,55,62],[38,45,53,57,65],[34,41,48,53,62],[31,38,46,53,57],[33,40,48,55,62]];
  function schedule(){
-  if(!ctx||ctx.state!=='running'||document.hidden||!prefs.music)return;
+  if(!score||ctx.state!=='running'||document.hidden||!prefs.music)return;
   if(next<ctx.currentTime)next=ctx.currentTime+.045;
   while(next<ctx.currentTime+.25){
    if(prefs.theme===1){
@@ -95,25 +113,25 @@ const audio=(()=>{
    b.setAttribute('aria-label',b.title)
   }
   if(ctx){
-   score.gain.setTargetAtTime(prefs.music?.43:0,ctx.currentTime,.045);
+   if(prefs.music&&!score)startMusic();
+   if(!prefs.music&&score)stopMusic();
    fx.gain.setTargetAtTime(prefs.sound?.51:0,ctx.currentTime,.016);
-   schedule()
   }
  }
- function unlock(){
+ function unlock(event){
+  // Let the first click on mute change the preference before starting audio.
+  if(event?.target?.closest?.('#music'))return;
   if(!ctx){
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
    try{
-    ctx=new AC();score=ctx.createGain();fx=ctx.createGain();
-    const master=ctx.createDynamicsCompressor();master.connect(ctx.destination);
-    echo=ctx.createDelay();echo.delayTime.value=.56;const wet=ctx.createGain();wet.gain.value=.23;
+    ctx=new AC();fx=ctx.createGain();
+    master=ctx.createDynamicsCompressor();master.connect(ctx.destination);
     const toneFilter=ctx.createBiquadFilter();toneFilter.type='lowpass';toneFilter.frequency.value=2450;toneFilter.Q.value=.36;
     fx.connect(toneFilter).connect(master);
-    score.connect(echo).connect(wet).connect(master);wet.connect(echo);score.connect(master);resetChannel();
-    score.gain.value=0;fx.gain.value=0;
+    fx.gain.value=0;
     noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
     const buf=noise.getChannelData(0);for(let i=0;i<buf.length;i++)buf[i]=Math.random()*2-1;
-    update();clock=setInterval(schedule,105);
+    update();
    }catch{return}
   }
   if(ctx.state==='suspended')ctx.resume().then(schedule).catch(()=>{});
@@ -144,8 +162,8 @@ const audio=(()=>{
  }
  function savePrefs(){try{localStorage.setItem('mayak-sound',JSON.stringify(prefs))}catch{}}
  $('theme').onchange=e=>{
-  prefs.theme=Number(e.target.value);prefs.music=true;
-  if(ctx)resetChannel();
+  prefs.theme=Number(e.target.value);
+  if(score){resetChannel();schedule()}
   unlock();update();savePrefs()
  };
  for(const id of ['music','sound'])$(id).onclick=()=>{
