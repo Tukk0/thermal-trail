@@ -32,10 +32,14 @@ const reserves = 'const ' + Object.entries(thresholds)
   .map(([k, v]) => k + '=' + JSON.stringify(v)).join(',') + ';\n';
 const script = core + reserves + ['sessions.js', 'campaign.js', 'sound.js', 'effects.js', 'lobby.js', 'play.js'].map(read).join('');
 new vm.Script(script);
+const mark = read('mark.svg').trim();
+const logo = read('logo.svg.in').replace('{{mark}}', () => mark.replace('<svg ', '<svg width="100" height="100" '));
 const html = read('shell.html')
   .replace('{{style}}', () => read('game.css') + read('lobby.css'))
   .replace('{{cover}}', () => 'data:image/webp;base64,' + fs.readFileSync('src/station.webp').toString('base64'))
   .replace('{{lobby}}', () => read('lobby.html'))
+  .replace('{{logo}}', () => logo)
+  .replace('{{mark}}', () => mark)
   .replace('{{stars}}', () => read('stars.svg'))
   .replace('{{script}}', () => script);
 

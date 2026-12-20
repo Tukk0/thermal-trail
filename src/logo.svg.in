@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 199" role="img" aria-label="Тепловой след">
+ <defs>
+  <linearGradient id="tt-ice" x2="0" y2="1">
+   <stop stop-color="#fff"/><stop offset=".54" stop-color="#effaff"/><stop offset="1" stop-color="#b6def5"/>
+  </linearGradient>
+  <linearGradient id="tt-amber" x2="0" y2="1">
+   <stop stop-color="#ffc16d"/><stop offset=".55" stop-color="#ff9644"/><stop offset="1" stop-color="#ff6d2d"/>
+  </linearGradient>
+  <path id="tt-e" d="M0 0H56L50 13H16V23H49V36H16V47H56V60H0Z"/>
+  <path id="tt-l" d="M0 60V47H5L13 0H58V60H42V14H26L20 52L12 60Z"/>
+  <path id="tt-o" d="M11 0H46L57 11V49L46 60H11L0 49V11ZM20 14L16 18V42L20 46H37L41 42V18L37 14Z"/>
+ </defs>
+ <g fill-rule="evenodd">
+  <g transform="translate(0 17)" fill="url(#tt-ice)">
+   <path d="M0 0H57V14H37V60H20V14H0Z"/>
+   <use href="#tt-e" x="65"/>
+   <path d="M129 0H185V60H169V14H145V60H129Z"/>
+   <use href="#tt-l" x="193"/>
+   <use href="#tt-o" x="261"/>
+   <path d="M328 0H374L384 10V24L378 30L385 36V50L375 60H328ZM344 13V24H365L368 21V16L365 13ZM344 36V47H366L369 44V39L366 36Z"/>
+   <use href="#tt-o" x="394"/>
+   <path d="M461 0H477V35L504 0H519V60H503V25L476 60H461ZM471 -17H484L486 -14H494L496 -17H509L504 -6H476Z"/>
+  </g>
+  <g transform="translate(0 94) scale(1.51)" fill="url(#tt-amber)">
+   <path d="M11 0H56L50 14H20L16 18V42L20 46H56V60H11L0 49V11Z"/>
+   <use href="#tt-l" x="62"/>
+   <use href="#tt-e" x="130"/>
+   <path d="M193 46H199L206 0H252V46H259V69H245V60H207V69H193ZM215 46H236V14H220Z"/>
+  </g>
+ </g>
+ <g transform="translate(415 87) scale(1.04)">{{mark}}</g>
+</svg>

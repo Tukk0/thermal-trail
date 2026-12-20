@@ -9,9 +9,10 @@ body:not([data-view="game"]) #theme{margin:0;background-color:#152739}
 #lobby:after{background:linear-gradient(90deg,#02091496,transparent 58%),linear-gradient(0deg,#020a16a6,transparent 16%)}
 #choices,#specials{width:min(35vw,420px);min-width:330px;animation:reveal .4s ease-out}
 .overline{display:flex;align-items:center;color:#97dbf8;text-transform:uppercase;font:700 clamp(12px,1vw,16px) monospace;letter-spacing:.26em;gap:15px}
-.overline i{height:17px;width:25px;transform:skewX(-19deg);background:repeating-linear-gradient(90deg,#ff9944 0 5px,transparent 5px 10px)}
-#choices h1,#specials h2{color:#f3fbff;font-family:"Arial Black","Arial",sans-serif;font-weight:1000;text-transform:uppercase;transform:skewX(-8deg);letter-spacing:-.055em;font-size:min(6.3vw,10.8vh,118px);line-height:.96;margin:2.6vh 0 5.2vh -.04em;text-shadow:0 6px 26px #03101bbb}
-#choices h1 span{display:inline-block;font-size:1.28em;letter-spacing:-.04em;color:#ff994b}
+.overline i{width:37px;height:3px;background:linear-gradient(90deg,#ff9944 55%,transparent 55% 65%,#ff9944ae 65% 82%,transparent 82% 92%,#ff994466 92%)}
+#choices h1{width:100%;margin:1vh 0 4.5vh;line-height:0}
+#choices h1 svg{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 12px #010811ab)}
+#specials h2{font-size:clamp(28px,3vw,47px);color:#f3fbff;font-family:"Arial Black","Arial",sans-serif;font-weight:1000;text-transform:uppercase;transform:skewX(-8deg);letter-spacing:-.055em;line-height:.96;margin:18px 0 10px;text-shadow:0 6px 26px #03101bbb}
 .modeList{display:grid;gap:12px}
 .modeList button{width:100%;min-height:70px;text-align:left;background:linear-gradient(105deg,#132739ef,#081929e3);border:1px solid #466579;display:flex;justify-content:flex-start;align-items:center;gap:17px;padding:13px 22px 13px 18px;position:relative;transition:transform .18s ease,background .18s ease;border-radius:9px}
 .modeList button span{display:grid;gap:3px}
@@ -24,7 +25,6 @@ body:not([data-view="game"]) #theme{margin:0;background-color:#152739}
 #startCampaign:hover{background:#ffbc74}
 #startCampaign svg{stroke:#311804}
 #startCampaign small{color:#502506;font-weight:600}
-#specials h2{font-size:clamp(28px,3vw,47px);margin:18px 0 10px}
 #specials p{font-size:14px;margin-bottom:20px;max-width:330px}
 #specials #returnHome{padding:5px 0;color:var(--ice)}
 #missions{gap:9px}#missions button{padding:11px 18px;min-height:56px}#missions b{font-size:17px}#missions .num{font:bold 15px monospace;color:#ffad67}
@@ -51,16 +51,14 @@ body:not([data-mode="campaign"]) #levels button span{font-size:13px}
  body[data-view="game"] #routeBtn{order:-2;margin-left:0}
  body[data-view="game"] #help{order:-1}
  #lobby{padding-left:6vw}#lobby:before{background-position:58% center}
- #choices,#specials{min-width:300px}#choices h1{font-size:clamp(43px,7vw,65px)}
+ #choices,#specials{min-width:300px}
 }
 @media(max-aspect-ratio: 1/1){
- #lobby:before{background-size:cover;background-position:85% center;bottom:40%}
- #lobby:after{background:linear-gradient(0deg,#020915 41%,transparent 73%),linear-gradient(90deg,#02091577,transparent 70%)}
+ #lobby:before{background-size:cover;background-position:85% center;bottom:46%}
+ #lobby:after{background:linear-gradient(0deg,#020915 43%,#020915d0 48%,transparent 61%),linear-gradient(90deg,#02091577,transparent 70%)}
  #lobby{padding:39svh 7vw 5svh;align-content:end}
  #choices,#specials{min-width:0;width:100%;max-width:480px;margin:auto}
- #choices h1{font-size:clamp(40px,10.8vw,63px);margin:12px 0 25px;line-height:.94}
- #choices h1 span{font-size:1.06em}
- #choices h1 br{display:none}#choices h1 span{margin-left:.16em}
+ #choices h1{margin:5px 0 20px;width:min(100%,37svh)}
  .overline{font-size:11px}
  #specials{padding-top:15px}
  body[data-view="special"] #lobby{padding-top:25svh}
@@ -69,5 +67,5 @@ body:not([data-mode="campaign"]) #levels button span{font-size:13px}
  .modeList button{padding:12px 16px;min-height:62px}
  .modeList button b{font-size:18px}
 }
-@media(max-width:540px){#choices h1{font-size:9.1vw}body[data-view="game"] #theme{margin-left:3px;width:77px}body[data-view="game"] #homeBtn{font-size:12px;padding:5px}}
+@media(max-width:540px){body[data-view="game"] #theme{margin-left:3px;width:77px}body[data-view="game"] #homeBtn{font-size:12px;padding:5px}}
 @media(max-width:390px){body[data-view="game"] header #theme{width:78px;font-size:11px}}
