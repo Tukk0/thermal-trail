@@ -58,6 +58,9 @@ const audio=(()=>{
   const t=ctx.currentTime,pan=(x-3.5)*.11;
   const tone=(f,d,v,to=0,offset=0,attack=.016)=>note(fx,t+offset,f,d,v,'sine',attack,to,pan);
   // A low boot contact, a short scuff and a separate floating motor.
+  if(id==='echoStep'){tone(330,.22,.038,294);tone(494,.31,.017,0,.07)}
+  if(id==='echoSync'){tone(147,.7,.07);tone(220,.6,.046,0,.08);tone(330,.85,.032,0,.18);air(fx,t,480,1560,.35,.05)}
+  if(id==='echoPad'){tone(440,.36,.042,0);tone(659,.43,.021,0,.08)}
   if(id==='flow'){air(fx,t,460,1880,.38,.16);air(fx,t+.11,1200,300,.4,.11)}
   if(id==='jam'){tone(443,.38,.061,111);air(fx,t,2100,220,.37,.11)}
   if(id==='flip'){tone(247,.34,.06,494);tone(494,.25,.053,247,.084)}

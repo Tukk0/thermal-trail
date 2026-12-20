@@ -1,8 +1,8 @@
 const trailGuide={44:45,45:46,46:38,38:30,30:29,29:28,28:20};
 function paint(){
  const actions=possible();
- let html=drawDevice()+portal.map(i=>at(i,use('lift'))).join('');
- for(const i of beams)html+=at(i,laserSprite(laser(i,s.turn+1,s)));
+ let html=(area.echo?echoBoard():'')+drawDevice()+portal.map(i=>at(i,use('lift'))).join('');
+ for(const i of beams)html+=at(i,laserSprite(laser(i,s.recording?1:s.turn+1,s)));
  for(const i of cans)if(full(s,i))html+=at(i,'<g id="loot'+i+'">'+use('can')+'</g>');
  if(archive>=0&&!s.log)html+=at(archive,'<g id="loot'+archive+'">'+use('tape')+'</g>');
  if(!s.access)html+=at(key,'<g id="loot'+key+'">'+use('card')+'</g>');
@@ -14,12 +14,13 @@ function paint(){
   let square=tint(color,guided ? .32 : .12);
   if(map[i]==='~')square+='<rect x="7" y="7" width="66" height="66" fill="#103a5b" opacity=".45"/>';
   if(aim)square+=ring(24,color)+ring(31,color);
-  else if(i!==area[feature()]&&i!==exit&&!full(s,i)&&!(i===key&&!s.access)&&!(i===archive&&!s.log)&&map[i]!=='O')square+=turn(i-s.p,iconArrow(color,46));
+  else if((!area.echo||!'ab!12'.includes(map[i]))&&i!==area[feature()]&&i!==exit&&!full(s,i)&&!(i===key&&!s.access)&&!(i===archive&&!s.log)&&map[i]!=='O')square+=turn(i-s.p,iconArrow(color,46));
   if(guided)square+='<rect class="pulse" x="7" y="7" width="66" height="66" rx="5" stroke="white" fill="none" stroke-width="3"/>';
   html+=at(i,'<g class="option">'+square+'</g>')
  }
- html+=at(s.p,'<g id="walker">'+tint('#57dfff',.22)+use('suitLight')+use('player')+'</g>');
- if(!s.end&&laser(s.p,s.turn+1,s))html+=at(s.p,'<rect x="3" y="3" width="74" height="74" rx="8" stroke="#ff526d" fill="none" stroke-width="5" class="pulse"/>');
+ if(area.echo)html+=echoActors();
+ if(!s.recording)html+=at(s.p,'<g id="walker">'+tint('#57dfff',.22)+use('suitLight')+use('player')+'</g>');
+ if(!s.recording&&!s.end&&laser(s.p,s.turn+1,s))html+=at(s.p,'<rect x="3" y="3" width="74" height="74" rx="8" stroke="#ff526d" fill="none" stroke-width="5" class="pulse"/>');
  if(s.d>=0&&s.end!=='caught')html+=at(s.d,'<g id="hunter">'+tint(area.kind==='tracker'?'#d690ff':area.kind==='guard'?'#ff8c63':'#fc4b65',.21)+'<g class="'+(area.kind||'')+'Bot">'+use('sensor')+use('bot')+'</g></g>');
  if(s.jammed>1&&!s.end)html+=at(s.d,ring(35,'#9bdaff')+'<path d="M31 29V51M49 29V51" stroke="#fff" stroke-width="7"/>');
  if(s.bait)html+=at(s.bait.i,'<circle cx="65" cy="14" r="13" fill="#ffc16b"/><text x="65" y="19" text-anchor="middle" fill="#2c1a05" font-size="16" font-family="Arial" font-weight="bold">'+s.bait.life+'</text>');
@@ -49,6 +50,10 @@ function paintForecast(){
   info=after.end==='timeout'?'Лимит ходов будет исчерпан.':after.end==='laser'?'Здесь ударит лазер. Дождитесь пунктирной линии.':after.end==='cold'?'Тепло закончится. Вы замёрзнете.':after.end==='caught'?'Осторожно! Дрон поймает вас на этой клетке.':after.end==='win'?(final()?'Реактор получит тепло костюма.':after.heat<reserve()?'Для дальнейшего пути нужно '+reserve()+'%. Поищите канистру.':'Тепла достаточно для продолжения пути.'):after.gain?'Канистра добавит '+after.gain+'% после шага. Максимум — 100%.':after.log&&!s.log?'Вы заберёте запись экипажа.':after.access&&!s.access?(area.requireLog&&!s.log?'Вы заберёте карту. Для выхода нужна ещё кассета.':'Карта откроет замок на выходе.'):!aim&&map[hover.i]==='O'?'Перенос на вторую платформу. След исчезнет.':map[hover.i]==='~'?'Поток сотрёт след и заберёт 20% тепла.':s.d<0?'Путь свободен.':area.rush&&after.turn%2===0?'Ускорение дрона. На этом ходу вы в безопасности.':after.reason==='scent'?'Следопыт обнаружит след за две клетки и свернёт '+directions[dest-s.d]+'.':after.reason==='bait'?'Приманка удержит дрона на месте.':after.reason==='track'&&s.trail.some(u=>u.i===dest&&u.life===1)?'Дрон пойдёт на бледный след. Он исчезнет после хода дрона.':after.reason==='track'?'Дрон полетит '+directions[dest-s.d]+' по свежему следу. На этом ходу вы в безопасности.':dest===s.d?'Дрон останется на посту.':'Дрон продолжит патрулировать отсек.';
  }
  if(hover&&!after.end)info=featureForecast(hover,after)||info;
+ if(hover&&s.recording){
+  title='Записать шаг '+directions[hover.i-s.p];
+  info=echoCell(hover.i)?.[1]||area.cue
+ }else if(hover&&after.reason==='echo'&&!after.end)info='Часовой потянется к копии на ромбе. Можно идти.';
  $('title').textContent=title;$('info').textContent=info;
 }
 function draw(){
@@ -70,6 +75,7 @@ function draw(){
  $('result').hidden=!s.end;
  $('backtrack').hidden=!story()||startHeat>=needs[level];$('backtrack').textContent=level?'Вернуться в «'+levels[level-1].name+'»':'';
  $('target').classList.toggle('low',s.heat<reserve()+10*lower(s,false)&&!cans.some(i=>full(s,i)&&moves[s.p][i]*10<=s.heat));
+ echoControls();
  if(s.end&&!story())sideResult();
  else if(s.end){
  const win=s.end==='win',complete=win&&final(),rescue=countLogs()===levels.length;
@@ -110,8 +116,10 @@ async function act(a){
  }
 }
 $('toast').onanimationend=()=>$('toast').hidden=true;
-function restart(){if(busy)return;s=initial(startHeat);prev=null;canUndo=true;clearUI();menu();station();persist();draw()}
-function undo(){if(!busy&&prev&&canUndo){audio.play('undo');s=prev;prev=null;canUndo=false;clearUI();persist();draw()}}
+function restart(){if(busy)return;s=area.echo&&!s.recording?playback(s.tape):initial(startHeat);prev=null;canUndo=true;clearUI();menu();station();persist();draw()}
+function undo(){
+ if(!busy&&s.recording&&s.turn){audio.play('undo');return changePhase(recording(s.tape.slice(0,-1)))}
+ if(!busy&&prev&&canUndo){audio.play('undo');s=prev;prev=null;canUndo=false;clearUI();persist();draw()}}
 function toggle(){if(busy||$('lure').disabled)return;const next=!aim;clearUI();aim=next;draw()}
 function cell(e){let b=$('map').getBoundingClientRect();return Math.floor((e.clientX-b.left)*8/b.width)+8*Math.floor((e.clientY-b.top)*8/b.height)}
 $('map').addEventListener('pointermove',e=>{if(busy||e.pointerType==='touch'||s.end)return;const i=cell(e);let a=possible().find(v=>v.i===i)||null;if(hover?.i!==a?.i){hover=a;paintForecast()}});
@@ -119,6 +127,7 @@ $('map').addEventListener('pointerleave',()=>{if(!busy&&hover){hover=null;paintF
 $('map').onclick=e=>{
  if(busy||s.end)return;let i=cell(e),a=possible().find(v=>v.i===i);if(a)return act(a);
  hover=advice=null;
+ if(area.echo&&(msg=echoCell(i)))return draw();
  msg=aim?['Цель вне зоны броска','Нажмите на оранжевую клетку рядом с дроном.']:
  i===s.d?['Путь перекрыт','На клетку с дроном идти нельзя. Отвлеките его или обойдите.']:
  i===area.flow&&s.d===area.to?['Выход занят','Дрон перекрыл выход из течения. Дождитесь, пока он отлетит.']:
@@ -149,7 +158,7 @@ $('next').onclick=()=>{
 };
 $('warm').onclick=()=>recommend(false,true);$('hint').onclick=()=>recommend(false);$('logHint').onclick=()=>recommend(true);
 $('reset').onclick=$('retry').onclick=restart;$('undo').onclick=$('rewind').onclick=undo;$('lure').onclick=toggle;
-$('wait').onclick=()=>act({type:'wait',i:s.p});
+$('wait').onclick=()=>!$('wait').disabled&&act({type:'wait',i:s.p});
 $('backtrack').onclick=()=>returnTo(level-1);
 $('help').onclick=()=>$('rules').showModal();
 document.addEventListener('keydown',e=>{
@@ -158,6 +167,7 @@ document.addEventListener('keydown',e=>{
  if(e.target?.tagName==='SELECT')return;
  if(e.code==='Escape'&&!aim)return showHome();
  if(!playing)return;
+ if(area.echo&&e.code==='KeyF'&&!s.end){switchEcho();return}
  if(e.code==='Enter'&&s.end==='win'&&document.activeElement===document.body){e.preventDefault();$('next').click();return}
  const dirs={ArrowLeft:-1,ArrowRight:1,ArrowUp:-8,ArrowDown:8,KeyA:-1,KeyD:1,KeyW:-8,KeyS:8};
  if(e.code in dirs){e.preventDefault();let a=possible().find(a=>a.i===(aim?s.d:s.p)+dirs[e.code]);if(a)act(a);else if(!s.end){msg=['Путь закрыт','Выберите одну из подсвеченных клеток.'];paint()}return}

@@ -1,0 +1,38 @@
+#echoStart{border-color:#795c9b;background:linear-gradient(108deg,#332449ed,#101a2eee)}
+#echoStart:hover{background:linear-gradient(108deg,#503372,#172641)}
+#echoStart svg,#echoStart small,#echoStart:after{color:#d8baff}
+#echoPanel{margin:14px 0 10px;padding:10px 12px;border:1px solid #795d9b;background:linear-gradient(110deg,#35244c,#19192f);border-radius:10px;color:#edddff;font-size:13px}
+#echoClock{color:#dfc5ff;font-size:12px}
+#frames{display:flex;gap:4px;margin-top:8px}
+#frames span{display:grid;place-items:center;flex:1;min-width:0;height:26px;font:bold 17px Arial;color:#f5e8ff;border-radius:4px;background:#584073}
+#frames .empty{color:#ad8fc8;background:#170d244d;border:1px dashed #8467a2}
+#frames .done{opacity:.42}
+#frames .next{background:#e5c4ff;color:#24163f;box-shadow:0 0 10px #dca4ff66}
+#echoMode{background:#3d2952;border-color:#906db2;color:#ecd9ff}
+body[data-recording] #echoMode{background:#dbb4fe;border-color:#ebd9ff;color:#271335}
+#echoMode:hover{filter:brightness(1.16)}
+body[data-recording] :is(.meter,#gear){display:none}
+body[data-mode="echo"] #levels button[aria-current]{background:#352749;box-shadow:inset 0 0 0 1px #ce9dfb}
+body[data-mode="echo"] .tip{border-left-color:#c694fe}
+body[data-mode="echo"] .legend{flex-wrap:wrap}
+.hologram{filter:sepia(1) saturate(4) hue-rotate(218deg) drop-shadow(0 0 6px #cc8cff);opacity:.92}
+#editEcho{width:100%;margin-top:7px;background:#43305e;border-color:#8262a5}
+#echoArchive{width:min(92vw,555px);max-height:88svh;overscroll-behavior:contain}
+#echoChapters button{width:100%;text-align:left;display:block;margin:10px 0;padding:12px 16px}
+#echoChapters b,#lastEcho{color:#e2c6ff}
+#echoChapters span{display:block;color:#cadcec;font-weight:400;font-size:14px;margin-top:4px}
+#lastEcho{border-left:2px solid #cd9fff;padding-left:14px}
+@media(max-height:790px),(max-width:860px){
+ #echoPanel{margin:6px 0;padding:7px 10px;order:1}
+ #frames{margin-top:5px}
+ #frames span{height:22px}
+ body[data-mode="echo"] .keys{display:none}
+ body[data-mode="echo"] .meter{margin:6px 0}
+}
+@media(max-width:540px){
+ body[data-mode="echo"] #levels button span{font-size:10px;white-space:normal}
+ body[data-mode="echo"] #levels button{min-width:0;padding:3px 1px}
+ body[data-mode="echo"] .screen{width:min(100%,42svh);margin-block:6px}
+ body[data-mode="echo"] #target{display:none}
+ body[data-mode="echo"] .legend{gap:4px;font-size:10px}
+}

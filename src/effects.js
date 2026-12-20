@@ -20,6 +20,16 @@ async function animateTurn(before,next,a){
  const player=$('walker'),bot=$('hunter');
  const [dx,dy]=vector(before.p,a.i);
  const short=reduce();
+ if(before.recording){
+  audio.play('ab!'.includes(map[next.p])?'echoPad':'echoStep',X(next.p));
+  motion(player,[{transform:pos(0,0),opacity:.65},{transform:pos(dx,dy),opacity:1}],145);
+  await pause(short?0:150);return
+ }
+ if(area.echo){
+  const [x,y]=vector(tapeAt(before),tapeAt(next));
+  motion($('echoGhost'),[{transform:pos(0,0)},{transform:pos(x,y)}],205);
+  if((x||y)&&'ab!'.includes(map[tapeAt(next)]))audio.play('echoPad',X(tapeAt(next)))
+ }
  $('turn').textContent=walk?'Ваш шаг':a.type==='wait'?'Ожидание':'Бросок';
  if(walk){
   const loot=$('loot'+next.p);

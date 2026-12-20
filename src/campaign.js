@@ -5,7 +5,7 @@ const icon=id=>'<svg aria-hidden="true" viewBox="0 0 80 80"><use href="#'+id+'"/
 function menu(){
  const won=success(),act=story()?Math.floor(level/4):area.chapter||0;
  $('routeBtn').hidden=practice||mode==='training';
- $('routeBtn').lastChild.textContent=story()?'Маршрут':'Испытания';
+ $('routeBtn').lastChild.textContent=story()?'Маршрут':area.echo?'Архив':'Испытания';
  $('droneKey').parentElement.hidden=s.d<0;
  $('lure').hidden=s.d<0||!!area.noLure;
  $('supply').hidden=!cans.length;
@@ -16,7 +16,7 @@ function menu(){
  const colors=[['#2a4459','#142839'],['#255055','#102e36'],['#38435c','#191f3a'],['#4a3958','#271b35'],['#564149','#261c2b']][act];
  $('floor').children[0].setAttribute('stop-color',colors[0]);$('floor').children[1].setAttribute('stop-color',colors[1]);
  if(!story()){
-  const pack=collections[mode],name=mode==='training'?'Обучение':'Испытания';
+  const pack=collections[mode],name=mode==='training'?'Обучение':area.echo?'Эхо':'Испытания';
   $('levels').innerHTML=pack.map((a,i)=>'<button data-level="'+i+'" title="'+a.name+'" '+(i===level?'aria-current="step"':'')+' class="'+(!practice&&sideRecord(mode,i)||i===level&&won?'done':'')+'"><b>'+pad(i+1)+'</b><span>'+a.name+'</span></button>').join('');
   $('count').textContent=name+' / '+(level+1)+' из '+pack.length;
   $('subtitle').textContent=pad(level+1)+' / '+area.label;
@@ -55,6 +55,7 @@ function enter(n){
 }
 function routeMenu(){if(busy)return;
  if(practice)return openAdmin();
+ if(area.echo)return openEchoArchive();
  if(!story())return showHome('special');
  const won=s.end==='win'&&s.heat>=needs[level+1],run=won?[...historyRun,snapshot()]:historyRun;
  $('summary').textContent='Пройдено '+run.length+' из 20   ·   Ходов '+totalTurns()+'   ·   Записей '+countLogs()+' из 20. Соберите все записи за одну кампанию, чтобы передать сигнал спасателям.';
@@ -107,7 +108,7 @@ const vents=[0,5,15,17,26,38,47,56,60,63];
 // These windows replace blocked tiles only. Numbers match the crew manifest.
 const pods={0:[3,11,19],1:[29,30,31],2:[5,6,29],3:[26,28,43],17:[2,7,9,13,16,19,20,23,34,37,40,47]};
 const isPod=i=>story()&&area.id!=='old-fork'&&pods[level]?.includes(i);
-const bulkheads=()=>mode==='training'||area.id==='fork';
+const bulkheads=()=>area.echo||mode==='training'||area.id==='fork';
 function bulkhead(i){
  // A continuous rim outlines corridors, leaving the surrounding machinery dim.
  const open=j=>j>=0&&j<64&&dist(i,j)===1&&(map[j]!=='#'||isPod(j));
@@ -144,12 +145,15 @@ const turns=n=>n%100>=11&&n%100<=14?'ходов':n%10===1?'ход':n%10>=2&&n%10
 function recommend(logs=false,warm=false){
  if(s.end||busy)return;
  clearUI();
+ if(s.recording)return suggestEcho();
  const threshold=logs&&story()?storyNeeds[level+1]:reserve();
  let path=solve(s,logs,warm,threshold),limited=false;
  if(logs&&!path){
   path=solve(s,true,false,needs[level+1]);limited=!!path
  }
- if(!path){
+ if(!path&&area.echo){
+  msg=solve(playback(s.tape))?['Путь перекрыт','Нажмите «Повторить», чтобы снова пройти с той же записью.']:['Измените запись','Нажмите «Правка», затем «Подсказка».'];
+ }else if(!path){
   msg=logs&&solve(s,false,false,needs[level+1])?['Запись уже не достать','До выхода пройти можно. Ради записи повторите отсек с начальным запасом '+startHeat+'%.']:['Маршрут оборвался',prev&&canUndo?'Вернитесь на один ход или повторите отсек.':'Повторите отсек с тем же запасом тепла.'];
  }else{
   advice=path[0];aim=advice.type==='lure';
@@ -160,6 +164,7 @@ function recommend(logs=false,warm=false){
  draw()
 }
 function tip(){
+ if(area.echo)return echoTip();
  if(!story())return sideTip();
  if(s.end==='win'&&s.heat<needs[level+1])return ['Не хватает '+(needs[level+1]-s.heat)+'% тепла','Повторите отсек. «С запасом» поможет найти путь с достаточным остатком.'];
  if(practice&&s.end==='win')return ['Тест пройден','Выберите другой уровень через «Админку». Основное сохранение не изменилось.'];

@@ -27,3 +27,6 @@ body[data-test] #adminBtn{background:#ffb360;color:#261607}
  #jumpList{gap:4px 6px}
  #admin #jumpList button{padding:7px 10px}
 }
+
+#packs{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:540px){#packs{grid-template-columns:repeat(2,1fr)}}

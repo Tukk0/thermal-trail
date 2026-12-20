@@ -11,6 +11,7 @@ function showHome(view='home'){
  $('campaignInfo').textContent=campaign?.state?(n===levels.length-1&&campaign.state.end==='win'?'Кампания завершена · Итоги':'Продолжить · '+pad(n+1)+' / '+levels.length+' · '+levels[n].name):'Операция «Маяк» · 20 отсеков';
  $('trainingInfo').textContent='Пройдено '+completed('training')+' из '+lessons.length;
  $('specialInfo').textContent='Пройдено '+completed('special')+' из '+challenges.length;
+ $('echoInfo').textContent='Архив запусков · '+completed('echo')+' из '+echoes.length;
  $('resumeNote').textContent=savedOK?'':'Сохранение недоступно. Прогресс останется только до закрытия страницы.';
  if(view==='special'){
   $('missions').innerHTML=challenges.map((a,i)=>{

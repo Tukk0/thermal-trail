@@ -28,13 +28,15 @@ function configure(n,pack=levels){
 }
 const land=i=>i===area.flow?area.to:map[i]==='O'?portal.find(j=>j!==i):i;
 configure(0);
-const initial=(heat=100)=>({p:home,d:map.indexOf('D'),heat,turn:0,trail:[],bait:null,used:false,end:'',reason:'',last:null,taken:0,log:false,access:key<0,gain:0});
+const initial=(heat=100)=>area.echo?recording():suit(heat);
+const suit=heat=>({p:home,d:map.indexOf('D'),heat,turn:0,trail:[],bait:null,used:false,end:'',reason:'',last:null,taken:0,log:false,access:key<0,gain:0});
 const full=(s,i)=>map[i]==='C'&&!(s.taken&(1<<cans.indexOf(i)));
 const targets=s=>s.d<0||area.noLure?[]:near(s.d).filter(i=>i!==s.p&&i!==exit&&map[i]!=='~');
 const unlocked=s=>s.access&&(!area.requireLog||s.log);
 function options(s){
  if(s.end)return [];
- const a=near(s.p).filter(i=>i!==s.d&&land(i)!==s.d&&(i!==exit||unlocked(s))).map(i=>({i,type:'walk'}));
+ if(s.recording)return s.turn<area.capacity?recordOptions(s.p):[];
+ const a=near(s.p).filter(i=>(!area.echo||echoWalk(s,i))&&i!==s.d&&land(i)!==s.d&&(i!==exit||unlocked(s))).map(i=>({i,type:'walk'}));
  if(!s.used&&s.heat>30)targets(s).forEach(i=>a.push({i,type:'lure'}));
  a.push({i:s.p,type:'wait'});return a;
 }
@@ -42,6 +44,7 @@ function drone(s) {
  if(s.d<0)return [-1,"none"];
  if(s.jammed)return [s.d,'jammed'];
  const ns=near(s.d);
+ if(area.echo&&map[tapeAt(s)]==='!'&&dist(s.d,tapeAt(s))<=1)return [tapeAt(s),'echo'];
  if(s.bait&&dist(s.d,s.bait.i)<=1)return [s.bait.i,'bait'];
  if(ns.includes(s.p))return [s.p,'capture'];
  for(const u of s.trail)if(ns.includes(u.i))return [u.i,'track',u.i];
@@ -54,6 +57,7 @@ function drone(s) {
 }
 const laser=(i,n,u)=>map[i]===((n+Number(!!u?.flipped))%2?'X':'x');
 function step(s,a){
+ if(s.recording)return recording([...s.tape,a.i]);
  const lure=a.type==='lure', walk=a.type==='walk',ice=walk&&map[a.i]==='~',lift=walk&&map[a.i]==='O',flow=walk&&a.i===area.flow;
  const p=walk?land(a.i):s.p,grab=walk&&full(s,p);
  const donate=walk&&p===area.link&&!s.linked;
@@ -95,6 +99,7 @@ function lower(s,logs){
 }
 // Find a route accounting for single-use supplies, capping, portals and optional log.
 function solve(s,logs=false,save=false,minimum=10,link=false){
+ if(s.recording)return null;
  const buckets=[],seen=new Map();
  let high=0;
  function add(u,path){
@@ -107,7 +112,7 @@ function solve(s,logs=false,save=false,minimum=10,link=false){
  add(s,[]);
  for(let f=0;f<=high;f++)for(const [u,path] of buckets[f]||[]){
   if(u.end==='win')return path;
-  const k=[u.turn%2,!!u.flipped,!!u.linked,!!u.pulsed,u.jammed||0,u.p,u.d,u.bait?.i,u.bait?.life,+u.used,u.taken,+u.access,+((logs||area.requireLog)&&u.log),...u.trail.map(v=>v.i*4+v.life)].join(',');
+  const k=[u.turn%2,area.echo?Math.min(u.turn,u.tape.length-1):0,!!u.flipped,!!u.linked,!!u.pulsed,u.jammed||0,u.p,u.d,u.bait?.i,u.bait?.life,+u.used,u.taken,+u.access,+((logs||area.requireLog)&&u.log),...u.trail.map(v=>v.i*4+v.life)].join(',');
   if(seen.get(k)>=u.heat)continue;seen.set(k,u.heat);
   for(const a of options(u))add(step(u,a),[...path,a]);
  }

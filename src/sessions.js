@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
-const collections={campaign:levels,training:lessons,special:challenges};
+const collections={campaign:levels,training:lessons,special:challenges,echo:echoes};
 const campaignKey='thermal-trail-mayak-2';
 const memory=new Map();
 let mode='campaign',playing=false,practice=false,savedOK=true;
@@ -51,7 +51,7 @@ function openRoom(kind,n=0,test=false,heat=100){
  }
  startHeat=story()?historyRun.at(-1)?.heat??heat:area.heat;
  records={...data?.records};
- const resume=data?.state&&(story()||!data.state.end)&&data.state.heat>=0&&data.state.p>=0&&data.state.p<64;
+ const resume=data?.state&&(story()||area.echo||!data.state.end)&&data.state.heat>=0&&data.state.p>=0&&data.state.p<64;
  s=resume?data.state:initial(startHeat);
  prev=resume?data.prev:null;
  canUndo=resume?data.undo!==false:true;
@@ -72,6 +72,7 @@ function selectSide(n){
 function nextSide(){
  const pack=collections[mode];
  if(level+1<pack.length)openRoom(mode,level+1,practice);
+ else if(area.echo)practice?openAdmin():openEchoArchive();
  else showHome(mode==='special'?'special':'home')
 }
 function sideTip(){
@@ -110,5 +111,6 @@ function sideResult(){
  $('next').hidden=!win;
  $('next').textContent=last?(training?'В главное меню':'К испытаниям'):'Дальше · '+collections[mode][level+1].name+' →';
  $('rewind').hidden=!prev||!canUndo;
- $('retry').textContent=win?'Повторить':'Ещё раз'
+ $('retry').textContent=win?'Повторить':'Ещё раз';
+ if(area.echo)echoResult(win,last)
 }

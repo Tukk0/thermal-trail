@@ -64,7 +64,7 @@ async function testAdmin(){
   assert.ok(!practice);assert.equal(level,0);assert.equal(s.turn,1);
  `);
  assert.deepEqual(saves,checkpoint);
- console.log('Admin: all 29 levels, heat presets, carry, finale, return and save isolation OK');
+ console.log('Admin: all 34 levels, heat presets, carry, finale, return and save isolation OK');
 }
 async function testOldSave(){
  const key='thermal-trail-mayak-2';
@@ -111,7 +111,34 @@ async function testSectorSaves(){
  saves.clear();
  console.log('Sector saves, undo and legacy rules OK')
 }
+async function testEcho(){
+ saves.clear();
+ let run=boot();
+ await run('openRoom("campaign");recommend();act(advice)');
+ const checkpoint=saves.get('thermal-trail-mayak-2');
+ await run('showHome();$("echoStart").onclick();assert.ok(s.recording);$("wait").onclick()');
+ run('recommend();assert.ok(!advice);undo();assert.equal(s.turn,0);assert.ok($("echoMode").disabled)');
+ for(let i=0;i<5;i++){
+  run('assert.equal(mode,"echo");assert.equal(level,'+i+');assert.ok(s.recording)');
+  await run('recommend();act(advice)');
+  run=boot();
+  run('$("echoStart").onclick();assert.ok(s.recording);assert.equal(s.turn,1)');
+  await run('(async()=>{while(s.recording){recommend();if(!advice)break;await act(advice)}assert.ok(solve(playback(s.tape)))})()');
+  run('const tape=s.tape.slice();$("echoMode").onclick();assert.ok(!s.recording);$("echoMode").onclick();assert.deepEqual(s.tape,tape);undo();assert.equal(s.tape.length,tape.length-1)');
+  await run('recommend();act(advice)');
+  await run('$("echoMode").onclick();recommend();act(advice)');
+  run=boot();
+  run('$("echoStart").onclick();assert.ok(!s.recording);assert.equal(s.turn,1);undo();assert.equal(s.turn,0);restart()');
+  await finish(run);
+  run('assert.ok(sideRecord(mode,level));assert.equal($("logLine").textContent,area.line);$("next").onclick()')
+ }
+ run('assert.ok($("echoArchive").open&&!$("lastEcho").hidden);$("echoArchive").close();$("editEcho").onclick();assert.ok(s.recording);restart();assert.equal(s.turn,0)');
+ run('showHome();$("startCampaign").onclick();assert.equal(s.turn,1);assert.ok($("echoMode").hidden&&$("echoPanel").hidden)');
+ assert.equal(saves.get('thermal-trail-mayak-2'),checkpoint);
+ console.log('Echo UI, undo, edit, reload, archive and separate saves OK')
+}
 async function test(){
+ await testEcho();
  await testSectorSaves();
  await testOldSave();
  assert.equal(ids.has('adminBtn'),admin);
