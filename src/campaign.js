@@ -5,7 +5,7 @@ const icon=id=>'<svg aria-hidden="true" viewBox="0 0 80 80"><use href="#'+id+'"/
 function menu(){
  const won=success(),act=story()?Math.floor(level/4):area.chapter||0;
  $('routeBtn').hidden=practice||mode==='training';
- $('routeBtn').lastChild.textContent=story()?'Маршрут':area.echo?'Архив':'Испытания';
+ $('routeBtn').lastChild.textContent=story()?'Маршрут':area.coop?'Журнал':area.echo?'Архив':'Испытания';
  $('droneKey').parentElement.hidden=s.d<0;
  $('lure').hidden=s.d<0||!!area.noLure;
  $('supply').hidden=!cans.length;
@@ -16,7 +16,7 @@ function menu(){
  const colors=[['#2a4459','#142839'],['#255055','#102e36'],['#38435c','#191f3a'],['#4a3958','#271b35'],['#564149','#261c2b']][act];
  $('floor').children[0].setAttribute('stop-color',colors[0]);$('floor').children[1].setAttribute('stop-color',colors[1]);
  if(!story()){
-  const pack=collections[mode],name=mode==='training'?'Обучение':area.echo?'Эхо':'Испытания';
+  const pack=collections[mode],name=mode==='training'?'Обучение':area.coop?'Вдвоём':area.echo?'Эхо':'Испытания';
   $('levels').innerHTML=pack.map((a,i)=>'<button data-level="'+i+'" title="'+a.name+'" '+(i===level?'aria-current="step"':'')+' class="'+(!practice&&sideRecord(mode,i)||i===level&&won?'done':'')+'"><b>'+pad(i+1)+'</b><span>'+a.name+'</span></button>').join('');
   $('count').textContent=name+' / '+(level+1)+' из '+pack.length;
   $('subtitle').textContent=pad(level+1)+' / '+area.label;
@@ -47,6 +47,11 @@ function menu(){
 }
 function record(){
  const old=records[level];
+ if(area.coop){
+  const total=s.heat+s.heat2;
+  if(!old||old.heat<total||old.heat===total&&old.turn>s.turn)records[level]={heat:total,turn:s.turn};
+  return
+ }
  if(!old||old.heat<s.heat||old.heat===s.heat&&old.turn>s.turn)records[level]={heat:s.heat,turn:s.turn};
 }
 function snapshot(){return {heat:s.heat,turn:s.turn,log:s.log,linked:!!s.linked,cans:countCans(s)}}
@@ -55,6 +60,7 @@ function enter(n){
 }
 function routeMenu(){if(busy)return;
  if(practice)return openAdmin();
+ if(area.coop)return teamJournal();
  if(area.echo)return openEchoArchive();
  if(!story())return showHome('special');
  const won=s.end==='win'&&s.heat>=needs[level+1],run=won?[...historyRun,snapshot()]:historyRun;
@@ -108,7 +114,7 @@ const vents=[0,5,15,17,26,38,47,56,60,63];
 // These windows replace blocked tiles only. Numbers match the crew manifest.
 const pods={0:[3,11,19],1:[29,30,31],2:[5,6,29],3:[26,28,43],17:[2,7,9,13,16,19,20,23,34,37,40,47]};
 const isPod=i=>story()&&area.id!=='old-fork'&&pods[level]?.includes(i);
-const bulkheads=()=>area.echo||mode==='training'||area.id==='fork';
+const bulkheads=()=>area.coop||area.echo||mode==='training'||area.id==='fork';
 function bulkhead(i){
  // A continuous rim outlines corridors, leaving the surrounding machinery dim.
  const open=j=>j>=0&&j<64&&dist(i,j)===1&&(map[j]!=='#'||isPod(j));
@@ -145,6 +151,7 @@ const turns=n=>n%100>=11&&n%100<=14?'ходов':n%10===1?'ход':n%10>=2&&n%10
 function recommend(logs=false,warm=false){
  if(s.end||busy)return;
  clearUI();
+ if(area.coop)return teamHint();
  if(s.recording)return suggestEcho();
  const threshold=logs&&story()?storyNeeds[level+1]:reserve();
  let path=solve(s,logs,warm,threshold),limited=false;

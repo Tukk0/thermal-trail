@@ -348,6 +348,69 @@ body[data-mode="echo"] .legend{flex-wrap:wrap}
  body[data-mode="echo"] #target{display:none}
  body[data-mode="echo"] .legend{gap:4px;font-size:10px}
 }
+#teamStart{background:linear-gradient(110deg,#133745,#102536 62%,#312a25);border-color:#518695}
+#teamStart:hover{background:linear-gradient(110deg,#20546a,#263140 60%,#553521)}
+#teamStart small{color:#afe4ef}
+@media(min-aspect-ratio:1/1) and (max-height:780px){
+ #choices h1{margin-bottom:3vh}
+ #choices .modeList{gap:9px}
+ #choices .modeList button{padding-block:10px;min-height:58px}
+}
+@media(max-aspect-ratio:1/1){
+ #choices .modeList{gap:7px}
+ #choices .modeList button{padding:9px 14px;min-height:54px}
+}
+body[data-mode="coop"] #levels button span,body[data-mode="coop"] :is(.meter,.keys,#wait,#traceKey){display:none}
+body[data-mode="coop"] #levels{gap:4px}
+body[data-mode="coop"] #levels button{padding:3px 0;min-width:0}
+body[data-mode="coop"] #levels button b{width:min(7vw,35px)}
+body[data-mode="coop"] #levels button[aria-current]{background:#1b3943;box-shadow:inset 0 0 0 1px #8df1ec}
+body[data-mode="coop"] .tip{min-height:120px;margin-bottom:6px}
+body[data-mode="coop"] .legend{flex-wrap:wrap}
+#teamPanel{margin:12px 0;order:1}
+#teamPads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pilot{border:1px solid color-mix(in srgb,var(--suit) 48%,#112635);border-radius:11px;background:linear-gradient(140deg,color-mix(in srgb,var(--suit) 14%,#071827),#081727);padding:10px;min-width:0}
+.pilot b,.pilot strong,.chosenMove{color:var(--suit)}
+.pilot b{font-size:14px}.pilot strong{font:bold 20px monospace}
+.pilot .danger{color:#ff8493}
+.fuel{height:6px;background:#030c15;border-radius:4px;margin:6px 0;overflow:hidden}
+.fuel i{display:block;background:var(--suit);height:100%}
+.chosenMove{font:600 12px/1.6 monospace;text-align:center;min-height:20px;margin-bottom:4px}
+.directionPad{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.pilot button{background:#102334;border:1px solid #436075;color:var(--suit);padding:5px 1px;font-size:17px;border-radius:6px;min-width:0;gap:4px}
+.pilot button:hover:not(:disabled),.pilot .chosen{background:var(--suit);color:#082032}
+.pilot .suggested{outline:2px solid white;outline-offset:-1px}
+.pilot button:disabled{opacity:.33}
+.pairActions{display:grid;gap:4px;margin-top:5px}
+.pairActions button{font-size:12px;padding:5px 0}
+.pilot kbd{font-size:11px;color:inherit;padding:1px 3px}
+#teamPanel>.row{margin-top:5px;font-size:14px;color:#c5dbe7}
+#cancelPair{border:0;background:none;color:var(--ice);font-size:12px;padding:4px}
+.suit0{filter:drop-shadow(0 0 4px #51deff)}
+.suit1{filter:sepia(1) saturate(3) hue-rotate(-19deg) drop-shadow(0 0 5px #ff923b)}
+#teamDiary{width:min(92vw,535px);max-height:88svh;overscroll-behavior:contain}
+#teamEntries button{margin:7px 0;width:100%;justify-content:space-between;text-align:left;font-size:14px}
+#teamEntries small{color:#99edff;text-align:right}
+#teamEntries p{font-size:14px;color:#d6e5f1;margin:8px 8px 16px}
+@media(max-height:790px),(max-width:860px){
+ #teamPanel{margin:5px 0}
+ .pilot{padding:7px 9px}
+ .pilot strong{font-size:17px}
+ .chosenMove{margin-bottom:3px;line-height:1.3;min-height:16px}
+ .fuel{margin:4px 0}
+ .pilot button{padding:3px 0}
+ body[data-mode="coop"] .tip{min-height:0}
+ body[data-mode="coop"] #goal{min-height:0}
+}
+@media(max-width:860px){
+ body[data-mode="coop"] .screen{order:1;width:min(100%,40svh);margin:7px auto}
+ #teamPanel{order:2}
+ body[data-mode="coop"] .legend{font-size:10px}
+ body[data-mode="coop"] #gear{order:2}
+ body[data-mode="coop"] #levels button{padding:1px}
+ .pilot button{min-height:32px}
+ .pairActions{margin-top:4px}
+}
 </style></head><body><div id="cosmos" aria-hidden="true"><svg viewBox="0 0 1440 940" preserveAspectRatio="xMidYMid slice"><circle cx="1146" cy="11" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="1071" cy="308" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="472" cy="96" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="138" cy="345" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="424" cy="22" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1191" cy="570" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1392" cy="31" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="505" cy="191" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="401" cy="572" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="378" cy="730" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1373" cy="64" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1382" cy="184" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="276" cy="562" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="1310" cy="369" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1381" cy="35" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="1163" cy="690" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1135" cy="100" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1387" cy="368" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="396" cy="526" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="1022" cy="702" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="433" cy="185" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="957" cy="146" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="619" cy="144" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="19" cy="933" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1238" cy="849" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="333" cy="790" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="1186" cy="874" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="813" cy="249" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="989" cy="653" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="444" cy="58" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="336" cy="681" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1309" cy="733" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="79" cy="697" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="218" cy="521" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="525" cy="825" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1160" cy="827" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="475" cy="212" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="274" cy="550" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1147" cy="114" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="816" cy="732" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="486" cy="294" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1316" cy="82" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="92" cy="665" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="582" cy="922" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1153" cy="644" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="498" cy="727" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="920" cy="336" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="713" cy="781" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="629" cy="102" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="881" cy="855" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="630" cy="195" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="885" cy="84" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="589" cy="267" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="835" cy="887" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="808" cy="916" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="225" cy="802" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="922" cy="590" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="14" cy="794" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="347" cy="435" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="193" cy="926" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="894" cy="191" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="273" cy="574" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="13" cy="934" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="285" cy="759" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1428" cy="914" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="964" cy="901" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="53" cy="240" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="989" cy="65" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="661" cy="229" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1260" cy="761" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="211" cy="501" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="738" cy="689" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1090" cy="278" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="427" cy="191" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="310" cy="770" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="428" cy="681" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="804" cy="795" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1091" cy="497" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1142" cy="31" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="640" cy="372" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="154" cy="246" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="386" cy="34" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="527" cy="251" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="1063" cy="741" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="360" cy="427" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1106" cy="122" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="1325" cy="618" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="512" cy="74" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="690" cy="708" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="477" cy="548" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1260" cy="18" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="187" cy="824" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="261" cy="140" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1191" cy="439" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="780" cy="504" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1289" cy="298" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="83" cy="217" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1310" cy="858" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="636" cy="113" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="413" cy="797" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1122" cy="659" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1274" cy="808" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="874" cy="772" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1043" cy="923" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1287" cy="747" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="69" cy="830" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="666" cy="882" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="306" cy="732" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="2" cy="567" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="205" cy="612" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="253" cy="158" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="673" cy="9" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1028" cy="260" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1246" cy="255" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="396" cy="706" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="881" cy="607" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="154" cy="682" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="581" cy="11" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1270" cy="513" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1089" cy="148" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="274" cy="31" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="843" cy="759" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="918" cy="502" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="610" cy="872" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1034" cy="764" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1420" cy="713" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1217" cy="494" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="294" cy="735" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="923" cy="719" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="682" cy="640" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="854" cy="311" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1190" cy="252" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="517" cy="655" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1207" cy="581" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="695" cy="724" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="579" cy="541" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="688" cy="513" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="306" cy="492" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="155" cy="901" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1088" cy="877" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="651" cy="768" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="281" cy="296" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1312" cy="626" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="332" cy="287" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1121" cy="18" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="497" cy="484" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="217" cy="275" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1364" cy="765" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="557" cy="549" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="780" cy="384" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="808" cy="735" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="100" cy="589" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="608" cy="747" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="569" cy="885" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="177" cy="774" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1086" cy="722" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1386" cy="238" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1004" cy="417" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="931" cy="851" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="849" cy="521" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="724" cy="675" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="79" cy="333" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="830" cy="244" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="676" cy="920" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="230" cy="436" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1223" cy="198" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1427" cy="528" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1061" cy="760" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="1121" cy="861" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1143" cy="567" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="254" cy="657" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="603" cy="784" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1085" cy="343" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="593" cy="830" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="393" cy="229" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="617" cy="234" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="972" cy="489" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="1076" cy="912" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="290" cy="595" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="283" cy="146" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1347" cy="899" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="576" cy="132" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="573" cy="806" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="101" cy="161" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="308" cy="349" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="579" cy="669" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1257" cy="841" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="364" cy="76" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1145" cy="83" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="999" cy="808" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="1013" cy="95" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1144" cy="426" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="28" cy="635" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1307" cy="610" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="239" cy="939" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1351" cy="287" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="305" cy="19" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="717" cy="38" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="365" cy="35" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="247" cy="328" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="649" cy="918" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="182" cy="460" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="1065" cy="822" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="719" cy="884" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="165" cy="142" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="458" cy="162" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="732" cy="685" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="237" cy="158" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1244" cy="301" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="904" cy="375" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="78" cy="467" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1384" cy="263" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1315" cy="253" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="797" cy="600" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="148" cy="866" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1306" cy="451" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="999" cy="687" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="61" cy="1" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1119" cy="45" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1341" cy="379" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="946" cy="122" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1197" cy="115" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="159" cy="436" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1286" cy="691" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="558" cy="469" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="946" cy="896" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="862" cy="46" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1136" cy="651" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="998" cy="504" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1286" cy="27" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="308" cy="491" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="188" cy="498" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="146" cy="83" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="1139" cy="573" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1099" cy="96" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="788" cy="821" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="226" cy="304" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="132" cy="699" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="206" cy="829" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="524" cy="417" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="53" cy="553" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="528" cy="239" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="116" cy="687" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1176" cy="282" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="169" cy="272" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1264" cy="463" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="739" cy="897" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="559" cy="454" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1018" cy="493" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="13" cy="121" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="245" cy="248" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="276" cy="584" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="953" cy="6" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1100" cy="324" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="635" cy="331" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="418" cy="592" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="588" cy="904" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="370" cy="842" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="538" cy="750" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="19" cy="759" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="1347" cy="807" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="352" cy="546" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="355" cy="388" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="633" cy="713" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="134" cy="56" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="268" cy="911" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="515" cy="769" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="736" cy="624" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="510" cy="756" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1230" cy="587" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="691" cy="144" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="514" cy="107" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="711" cy="824" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="741" cy="294" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="673" cy="812" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="1309" cy="203" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1173" cy="496" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="660" cy="99" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1221" cy="57" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="663" cy="544" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="371" cy="503" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="938" cy="407" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1282" cy="308" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="700" cy="694" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="620" cy="279" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="277" cy="925" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="704" cy="626" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1048" cy="541" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="173" cy="161" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="142" cy="832" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="894" cy="853" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1068" cy="94" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="537" cy="141" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="577" cy="750" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="434" cy="776" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="16" cy="817" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="790" cy="223" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1150" cy="430" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="502" cy="465" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1192" cy="526" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="464" cy="16" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="312" cy="546" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="711" cy="606" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1289" cy="849" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="423" cy="868" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="338" cy="887" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="293" cy="795" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="951" cy="161" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="21" cy="166" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="189" cy="937" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="884" cy="125" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="759" cy="707" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="608" cy="226" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="674" cy="301" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="628" cy="29" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1329" cy="174" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1372" cy="271" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="0" cy="839" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="105" cy="83" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="46" cy="218" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="792" cy="392" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="699" cy="637" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="81" cy="763" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="492" cy="711" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="531" cy="285" r="0.9" fill="#bfeeff" opacity="0.24"/><g class="cloud"><circle cx="321" cy="190" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="907" cy="374" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1085" cy="535" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="175" cy="173" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="275" cy="163" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1074" cy="756" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="469" cy="416" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="417" cy="619" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="336" cy="432" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="431" cy="436" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="453" cy="918" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1246" cy="391" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="215" cy="762" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1285" cy="596" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1246" cy="203" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1096" cy="908" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="691" cy="224" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="696" cy="728" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="131" cy="808" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1305" cy="104" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="45" cy="324" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="212" cy="577" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="740" cy="234" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="341" cy="419" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="1288" cy="778" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="590" cy="540" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="119" cy="207" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="900" cy="378" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="936" cy="875" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="505" cy="194" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="466" cy="650" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1002" cy="668" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="37" cy="647" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="480" cy="280" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="431" cy="507" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="1149" cy="839" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="238" cy="132" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="445" cy="34" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1024" cy="811" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1105" cy="222" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="642" cy="19" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="763" cy="30" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="654" cy="428" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="343" cy="436" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="255" cy="29" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1424" cy="921" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1360" cy="373" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="525" cy="900" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="322" cy="187" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1146" cy="473" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1171" cy="538" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="415" cy="633" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1008" cy="785" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="1039" cy="83" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="964" cy="405" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="996" cy="543" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="50" cy="559" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="890" cy="931" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="141" cy="74" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1171" cy="920" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="174" cy="819" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="708" cy="43" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="908" cy="267" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="121" cy="910" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="961" cy="62" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="463" cy="489" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="206" cy="95" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="199" cy="287" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="192" cy="26" r="0.9" fill="#bfeeff" opacity="0.24"/><circle cx="1336" cy="867" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="60" cy="308" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1323" cy="887" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="922" cy="330" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="925" cy="285" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="968" cy="669" r="0.9" fill="#bfeeff" opacity="0.75"/><circle cx="1430" cy="602" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="341" cy="688" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1357" cy="175" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1059" cy="76" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="957" cy="31" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="1218" cy="635" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="1435" cy="552" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1072" cy="892" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="709" cy="61" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="363" cy="603" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="340" cy="221" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1358" cy="612" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1384" cy="138" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="197" cy="329" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="925" cy="343" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1030" cy="883" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="450" cy="540" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="246" cy="475" r="0.7" fill="#bfeeff" opacity="0.5"/><circle cx="1189" cy="856" r="0.7" fill="#bfeeff" opacity="0.24"/><circle cx="1136" cy="858" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="96" cy="5" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="342" cy="844" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="938" cy="903" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="7" cy="480" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="579" cy="851" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="1007" cy="584" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="1175" cy="696" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="459" cy="624" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="136" cy="711" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="851" cy="88" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="181" cy="596" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="783" cy="172" r="0.6" fill="#bfeeff" opacity="0.75"/><circle cx="1241" cy="506" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1285" cy="769" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="1215" cy="684" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1134" cy="624" r="0.6" fill="#bfeeff" opacity="0.24"/><circle cx="888" cy="154" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="1248" cy="286" r="1.4" fill="#bfeeff" opacity="0.75"/><circle cx="1325" cy="860" r="1.4" fill="#bfeeff" opacity="0.24"/><circle cx="682" cy="634" r="0.6" fill="#bfeeff" opacity="0.5"/><circle cx="456" cy="309" r="0.9" fill="#bfeeff" opacity="0.5"/><circle cx="1329" cy="885" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="378" cy="189" r="1.4" fill="#bfeeff" opacity="0.5"/><circle cx="486" cy="666" r="0.7" fill="#bfeeff" opacity="0.75"/><circle cx="186" cy="600" r="0.6" fill="#bfeeff" opacity="0.24"/></g></svg><div id="horizon"></div><div id="vista"></div></div>
 <main><header><button id="homeBtn" class="ghost">← Меню</button><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" aria-hidden="true">
  <g stroke="#ff9a4a" stroke-width="5">
@@ -412,6 +475,7 @@ body[data-mode="echo"] .legend{flex-wrap:wrap}
    <button id="startCampaign"><svg viewBox="0 0 32 32"><path d="M5 26V9L11 3H21L27 9V26ZM10 26V12L14 8H18L22 12V26M13 18L16 15L19 18M13 23L16 20L19 23"/></svg><span><b>Кампания</b><small id="campaignInfo"></small></span></button>
    <button id="training"><svg viewBox="0 0 32 32"><path d="M3 9L16 3L29 9L16 15ZM8 12V21Q16 28 24 21V12M29 9V20M28 22H30"/></svg><span><b>Обучение</b><small id="trainingInfo"></small></span></button>
    <button id="challenge"><svg viewBox="0 0 32 32"><path d="M16 2L28 9V23L16 30L4 23V9ZM18 8L10 18H15L14 24L22 14H17Z"/></svg><span><b>Особые уровни</b><small id="specialInfo"></small></span></button>
+   <button id="teamStart"><svg viewBox="0 0 32 32"><circle cx="10" cy="10" r="5"/><path d="M2 26v-3a8 8 0 0 1 16 0v3Z"/><g stroke="#ffbf78"><circle cx="23" cy="10" r="4.5"/><path d="M20 16a8 8 0 0 1 10 7v3h-8"/></g></svg><span><b>Вдвоём</b><small id="teamInfo"></small></span></button>
    <button id="echoStart"><svg viewBox="0 0 32 32"><path d="M3 14v4m4-8v12m5-18v24m5-16v8m5-13v18m5-14v10m4-7v4"/></svg><span><b>Эхо</b><small id="echoInfo"></small></span></button>
   </div>
  </div>
@@ -599,10 +663,13 @@ body[data-mode="echo"] .legend{flex-wrap:wrap}
 </svg>
 <span hidden id="toast"></span><div id="result" role="status" hidden><div class="box"><div class="kicker" id="score"></div><h2 id="outcome"></h2><p id="reason"></p><p id="logLine"></p><button id="next">Следующий отсек</button><div class="controls"><button id="retry">Ещё раз</button><button id="rewind">Отменить ход</button></div><button id="editEcho" hidden>Изменить запись</button><button id="leaveRoom" class="ghost">Выйти в меню</button></div></div>
 </div>
-<div class="legend"><button id="scanner" hidden title="Оставшиеся ходы на отпечатках и цель дрона"></button><button id="deviceKey" hidden></button><span><i class="dot" style="--c:#73ebff"></i>Вы</span><span><i class="dot" id="droneKey"></i><b id="model">Дрон</b></span><span id="echoKey" hidden><i class="dot" style="--c:#d2a4ff"></i>Эхо</span><span id="traceKey"><i class="dot" style="--c:#ff9238"></i>Ваш след</span><span id="liftKey" hidden><svg viewBox="0 0 80 80"><use href="#lift"/></svg>Лифт</span><span id="hazard" hidden>Луч — стоп <i>··· проход</i></span><span id="coldKey" hidden>❄ Поток</span><span><i class="dot" style="--c:#ffd675"></i><b id="goalKey">Шлюз</b></span></div></div>
+<div class="legend"><button id="scanner" hidden title="Оставшиеся ходы на отпечатках и цель дрона"></button><button id="deviceKey" hidden></button><span><i class="dot" style="--c:#73ebff"></i><b id="youKey">Вы</b></span><span id="mateKey" hidden><i class="dot" style="--c:#ffb75e"></i>Игрок 2</span><span><i class="dot" id="droneKey"></i><b id="model">Дрон</b></span><span id="echoKey" hidden><i class="dot" style="--c:#d2a4ff"></i>Эхо</span><span id="traceKey"><i class="dot" style="--c:#ff9238"></i>Ваш след</span><span id="liftKey" hidden><svg viewBox="0 0 80 80"><use href="#lift"/></svg>Лифт</span><span id="hazard" hidden>Луч — стоп <i>··· проход</i></span><span id="coldKey" hidden>❄ Поток</span><span><i class="dot" style="--c:#ffd675"></i><b id="goalKey">Шлюз</b></span></div></div>
 <aside>
 <div class="intro"><div class="row"><button class="kicker" id="subtitle"></button><div class="mono" id="turn"></div></div>
 <h1 id="area">Крио-4</h1><p id="goal" class="goal">Дойдите до <b class="gold">жёлтого шлюза</b>, пока не кончилось тепло. Не дайте дрону себя поймать.</p></div>
+<section id="teamPanel" aria-label="Команды напарников" hidden>
+<div id="teamPads"></div>
+<div class="row"><small>Ход −10% · Передача соседу 20%</small><button id="cancelPair" disabled>Снять выбор</button></div></section>
 <div id="echoPanel" hidden><div class="row"><strong id="echoPhase"></strong><span id="echoClock"></span></div><div id="frames"></div></div>
 <div class="meter"><div class="row"><span>Тепло костюма</span><span id="record"></span><strong id="heat"></strong></div><div class="bar" id="bar"></div><div class="cost" id="fees"></div><div id="target"></div></div>
 <div id="gear"><span id="supply"></span><span id="logNum"></span><span id="access"></span></div><button hidden id="backtrack"></button><section class="tip" aria-live="polite"><strong id="title"></strong><p id="info"></p><div class="row"><button id="hint">К выходу</button><button id="warm">С запасом</button><button id="logHint">За записью</button></div></section>
@@ -610,15 +677,23 @@ body[data-mode="echo"] .legend{flex-wrap:wrap}
 </div><div class="controls"><button class="ghost" id="undo">↶ &nbsp;Отмена (1)</button><button class="ghost" id="reset">↻ &nbsp;Повтор отсека</button></div>
 <div class="keys">Шаг • мышь или &nbsp;<kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></div>
 </aside></div></div></main>
+<dialog id="teamDiary" aria-labelledby="teamHeading"><button class="x" data-close aria-label="Закрыть">×</button>
+<div class="kicker">Станция «Маяк» · Двойной запуск</div><h2 id="teamHeading">Напарники</h2>
+<p>Станция случайно загрузила одну и ту же память в два скафандра. Каждый уверен, что второй — копия. Доведите оба костюма до шлюза.</p>
+<div id="teamEntries"></div><button data-close>Вернуться к игре</button></dialog>
 <dialog id="echoArchive" aria-labelledby="archiveHeading"><button class="x" data-close aria-label="Закрыть">×</button>
 <div class="kicker">Станция «Маяк» · Память 07</div><h2 id="archiveHeading">Архив запусков</h2>
 <p id="archiveStatus"></p><div id="echoChapters"></div><p id="lastEcho" hidden>Запуск 13. Трижды стучу по стеклу седьмой капсулы. Жду. В ответ раздаётся четвёртый удар. Теперь я знаю, кто стоял по ту сторону двери.</p>
 <button data-close>Вернуться к игре</button></dialog>
 <dialog id="rules"><button class="x" data-close aria-label="Закрыть">×</button><div class="kicker">Памятка техника</div><h2>Как играть</h2>
+<div id="teamRules"><p><b>Вдвоём на одной клавиатуре.</b> Игрок 1 ходит клавишами WASD, ждёт на Q, передаёт тепло на E. Игрок 2 ходит стрелками, ждёт на Enter, передаёт тепло правым Shift. Действия можно выбрать и на цветных панелях. Красная стрелка показывает ответ дрона, если игроки без выбранной команды будут ждать.</p>
+<p>Как только оба выбрали команду, костюмы действуют одновременно. До ответа напарника можно изменить свой выбор. В одну клетку за ход можно войти вдвоём только в шлюзе. Там костюм в безопасности и не тратит тепло.</p>
+<p>Каждое действие стоит 10%. Передача заменяет шаг и отправляет ещё 20% напарнику с соседней клетки. Нужны минимум 40% у отправителя и не больше 80% у получателя. При нуле тепла любой костюм замерзает. Канистра может спасти на последнем ходу.</p>
+<p>Плита открывает одноимённые ворота на том же ходу. Карта общая. Пульт с волнами активирует розовый ромб, который притягивает соседнего часового. Дрон ходит после вас. При двух одинаково свежих следах он выберет след первого игрока.</p></div>
 <p><b>Эхо.</b> Стрелками или касаниями запишите путь фиолетовой копии. «Ждать» добавляет паузу. Нажмите «Пуск» и ведите белый костюм к шлюзу. За каждый ваш ход копия повторяет одно действие, в конце остаётся на месте. Во время записи тепло не расходуется.</p>
 <p>Круглая плита открывает ворота с той же буквой. Войти можно на том же ходу, когда копия встаёт на плиту. Зелёная рамка показывает проход на ближайший ход. Если вы уже внутри ворот, можно подождать или выйти даже после их закрытия. Ромб удерживает соседнего дрона, пока на нём стоит копия. F переключает между «Пуском» и «Правкой», Z стирает последний шаг записи. В «Архиве» хранятся найденные сообщения.</p>
 <p>В обучении и испытаниях у каждого уровня свой запас тепла. В кампании пройдите 20 отсеков и передайте реактору тепло костюма. Нажмите на название главы над названием отсека, чтобы перечитать сводку. Белая риска на шкале показывает, сколько тепла нужно сохранить после шага в шлюз. При нехватке тепла можно сразу отменить ход или переиграть отсек.</p>
-<p>Для финала со всеми записями ориентируйтесь на второй порог, если он указан. Запас переходит между отсеками без изменений. Музыка и эффекты включаются после первого действия. Вверху можно выбрать «Орбиту» или «Сияние» и отдельно отключить музыку и эффекты.</p>
+<p>Для финала со всеми записями ориентируйтесь на второй порог, если он указан. Запас переходит между отсеками без изменений. Если звук включён, музыка и эффекты запускаются после первого действия. Вверху можно выбрать «Орбиту» или «Сияние» и отдельно отключить музыку и эффекты.</p>
 <p><b>Ходите на одну клетку</b> по горизонтали или вертикали мышью, касанием или стрелками. Шаг и ожидание стоят 10%. Красная рамка предупреждает о гибели.</p>
 <p><b>За вами летит дрон.</b> Красная стрелка показывает его ответ на ожидание. Наведите курсор на клетку, чтобы увидеть его ответ на ваш ход. Дрон летит к приманке, затем ищет вас по соседству, затем идёт по свежим следам. Даже самый бледный след ещё заметен дрону. Он исчезнет только после хода дрона. Следопыт чувствует след за две клетки. В первой главе и уроке «Ложный след» сканер показывает, сколько ходов останется виден отпечаток. Оранжевые уголки отмечают след, который выберет дрон.</p>
 <p><b>Приманка</b> стоит 30% и удерживает дрона три хода, включая бросок. Выберите клетку рядом с ним. Приманку можно бросить один раз за уровень, если она доступна. Один ход за уровень можно отменить.</p>
@@ -843,6 +918,150 @@ function planEcho(tape){
  }
  return null
 }
+// Q is the second suit. Both players commit a command before time advances.
+const partners=[
+ {id:'twins',name:'Два сигнала',label:'Встреча',heat:90,second:90,
+  goal:'Дойдите вдвоём до жёлтого шлюза. Внутри можно бесплатно ждать напарника.',
+  help:'Нажмите D и → по одному разу, в любом порядке. Когда оба выберут действие, костюмы сделают шаг.',
+  line:'Станция будит сразу два костюма. В наушниках звучит мой голос. «Скажи, у тебя на стекле тоже трещина слева?»',
+  grid:['########','########','#P...###','###...E#','###.#.##','#Q....##','########','########']},
+ {id:'hand',name:'Рука помощи',label:'Обмен теплом',heat:100,second:60,
+  goal:'У второго костюма мало тепла. Передайте ему 20%, пока стоите рядом.',
+  help:'Игрок 1 нажимает E, игрок 2 идёт вправо. Передача заменяет шаг. Держите в запасе ещё 10% на выход.',
+  line:'Я передаю часть тепла. Левое запястье покалывает у нас обоих. Даже шрам один на двоих.',
+  grid:['########','########','#P....##','#Q.##.E#','##.....#','########','########','########']},
+ {id:'relay',name:'Подержи дверь',label:'Плита А',heat:90,second:100,
+  goal:'Встаньте на круглую плиту А, чтобы пропустить напарника через ворота А к общей карте.',
+  help:'Плита работает уже в момент шага. Подождите на ней, если второй костюм ещё в пути.',
+  line:'У двери оба говорим «После тебя». Смеёмся одновременно. Второй раз смеюсь только я.',
+  grid:['########','#P.a...#','######.#','#####.E#','#####.##','#Q..1K##','########','########']},
+ {id:'phase',name:'Противофаза',label:'Два лазера',heat:90,second:90,
+  goal:'Подберите синюю карту и пройдите лазеры. Бирюзовый пунктир пропускает на ближайшем ходу.',
+  help:'Проверьте лучи перед командой. Для ожидания нажмите Q или Enter. На самом луче останавливаться опасно.',
+  line:'Мы считаем вспышки. На третьей я сбиваюсь. Напарник продолжает счёт, и впервые я слышу, как звучит мой голос со стороны.',
+  grid:['########','########','#P.X.K##','#####..#','#####.E#','#Q.x..##','########','########']},
+ {id:'divert',name:'На приманку',label:'Ложный сигнал',heat:100,second:90,
+  goal:'Нажмите на пульт с волнами. Часовой полетит к розовому ромбу, освобождая проход к карте.',
+  help:'Пока один костюм стоит на пульте, ромб удерживает дрона. Отпустите пульт, когда напарник пройдёт пост.',
+  line:'На пульте два поля для подписи. Я ставлю семёрку. В соседнем поле появляется такая же, только с поперечной чертой.',
+  grid:['########','#P.t..C#','######.#','####!#E#','#Q..DK.#','########','########','########']},
+ {id:'ferry',name:'Переправа',label:'Эстафета',heat:100,second:100,
+  goal:'По очереди откройте А и Б. Синяя карта нужна обоим, забрать её может любой.',
+  help:'Первый костюм открывает А для второго. Пройдя через А, второй добирается до плиты Б.',
+  line:'«Останешься у двери?» — «Да». Датчик показывает, что у нас обоих подскочило давление. В прошлый раз дверь захлопнулась.',
+  grid:['########','#K.E####','#2#..b##','#.###.##','#a###1##','#.###.##','#P###Q##','########']},
+ {id:'supply',name:'Последний бак',label:'Общий запас',heat:70,second:100,
+  goal:'Доберитесь до развилки, поделитесь теплом и решите, кому достанется единственная канистра.',
+  help:'Встретьтесь у соединения коридоров. Передать 20% можно с соседней клетки, если у отправителя не меньше 40%.',
+  line:'На канистре нацарапаны две звезды. Я помню, как рисую первую. Напарник помнит, как сестра дорисовывает вторую.',
+  grid:['########','####K..#','#P...#.#','##..##E#','##Q.C..#','########','########','########']},
+ {id:'watch',name:'Смена караула',label:'Карта за постом',heat:100,second:100,
+  goal:'Откройте проход к пульту, затем уведите часового от карты. Следите за теплом обоих костюмов.',
+  help:'Игрок 2 удерживает А. Игрок 1 проходит за ворота и включает ромб. Перед уходом дождитесь безопасного расстояния.',
+  line:'Из криобанка приходит запрос на обратную запись. Источник один. В очереди два ответа. Оба начинаются словом «Я».',
+  grid:['########','#..C1.P#','#.#t####','#.######','#E#!####','#.KD.aQ#','########','########']},
+ {id:'crossing',name:'Крест-накрест',label:'Две блокировки',heat:100,second:100,
+  goal:'Согласуйте открытие обеих дверей и пересеките лучи. Дойти до шлюза нужно с теплом.',
+  help:'Сначала игрок 2 открывает Б. За воротами Б есть плита А. Лучи меняют фазу после каждого общего хода.',
+  line:'«Если запишут только одного из нас, кто вернётся домой?» Я смотрю на два разных маршрута на стекле. Провожу между ними линию.',
+  grid:['########','########','#QbX1K##','#####.##','#####.E#','######x#','#P.2.aC#','########']},
+ {id:'confluence',name:'Общая память',label:'Последняя смена',heat:100,second:30,
+  goal:'Поделитесь теплом, откройте А и отвлеките дрона. Доставьте обе копии памяти к шлюзу.',
+  help:'Передайте тепло у старта. Второй костюм открывает проход к пульту. Держите сигнал, пока напарник не заберёт карту.',
+  line:'На экране два файла. Система просит выбрать, какой сохранить. Мы нажимаем одновременно. В капсуле семь открываются глаза. Я помню обе дороги.',
+  grid:['########','###.aQP#','###C##C#','###.##1#','###D!#t#','###K##.#','###.E..#','########']}
+].map(a=>({...a,coop:true,noLure:true,chapter:1,kind:'guard',route:a.grid.join('').includes('D')?[a.grid.join('').indexOf('D')]:[]}));
+const GIVE=20;
+const teamStart=()=>({...suit(area.heat),q:map.indexOf('Q'),heat2:area.second,gain2:0});
+const teamPos=u=>[u.p,u.q];
+const teamHeat=u=>[u.heat,u.heat2];
+function teamMoves(u,j){
+ const who=teamPos(u),p=who[j],h=teamHeat(u);
+ if(p===exit)return [0];
+ const list=near(p).filter(i=>i!==u.d).map(i=>i-p);
+ list.push(0);
+ if(who[1-j]!==exit&&dist(u.p,u.q)===1&&h[j]>=40&&h[1-j]<=80)list.push(GIVE);
+ return list
+}
+function teamProblem(u,cmd,to){
+ if(cmd[0]===GIVE&&cmd[1]===GIVE)return 'double';
+ if(to[0]===to[1]&&to[0]!==exit||to[0]===u.q&&to[1]===u.p&&u.p!==u.q)return 'collision';
+ for(let j=0;j<2;j++){
+  const c=map[to[j]];
+  if((c==='1'||c==='2')&&cmd[j]!==0&&map[to[1-j]]!==(c==='1'?'a':'b'))return c;
+ }
+ if(!u.access&&to.includes(exit)&&!to.includes(key))return 'key';
+ return ''
+}
+const teamTarget=(p,cmd)=>cmd===GIVE?p:p+cmd;
+function teamStep(u,cmd){
+ const from=teamPos(u),to=from.map((p,j)=>teamTarget(p,cmd[j]));
+ const problem=teamProblem(u,cmd,to);
+ if(problem)return {problem};
+ const h=teamHeat(u),gain=[0,0],turn=u.turn+1;
+ let taken=u.taken;
+ for(let j=0;j<2;j++){
+  if(from[j]===exit)continue;
+  h[j]+=(cmd[1-j]===GIVE?20:cmd[j]===GIVE?-20:0)-10;
+  if(full(u,to[j])){
+   taken|=1<<cans.indexOf(to[j]);
+   gain[j]=Math.min(60,100-h[j]);
+   h[j]+=gain[j]
+  }
+ }
+ const t={...u,p:to[0],q:to[1],turn,taken,heat:h[0],heat2:h[1],gain:gain[0],gain2:gain[1],
+  access:u.access||to.includes(key),last:cmd,reason:'',victim:-1};
+ // Simultaneous prints have equal age. Suit 1 wins ties, as with captures.
+ t.trail=u.trail.filter(v=>!from.includes(v.i)&&!to.includes(v.i));
+ for(let j=1;j>=0;j--)if(!to.includes(from[j]))t.trail.unshift({i:from[j],life:4,dir:cmd[j],owner:j});
+ if(u.d>=0){
+  const beacon=map.indexOf('!'),ns=near(u.d);
+  const target=to.find(p=>p!==exit&&ns.includes(p));
+  const trace=t.trail.find(v=>ns.includes(v.i));
+  if(beacon>=0&&to.includes(map.indexOf('t'))&&dist(u.d,beacon)<=1){t.d=beacon;t.reason='beacon'}
+  else if(target!=null){t.d=target;t.reason='capture'}
+  else if(trace){t.d=trace.i;t.reason='track'}
+  else t.d=patrol[u.d]
+ }
+ t.trail=t.trail.filter(v=>v.life>1).map(v=>({...v,life:v.life-1}));
+ for(let j=0;j<2;j++){
+  if(to[j]===exit&&h[j]>0)continue;
+  t.end=h[j]<=0?'cold':laser(to[j],turn,t)?'laser':to[j]===t.d?'caught':'';
+  if(t.end){t.victim=j;return t}
+ }
+ if(to.every(p=>p===exit))t.end='win';
+ return t
+}
+// Search pairs of commands. A suit already in the airlock no longer pays heat.
+function teamPlan(start){
+ const bins=[],seen=new Set();
+ let lo=Infinity,hi=0;
+ function add(u,path){
+  const [a,b]=teamPos(u).map(i=>moves[i][exit]);
+  const stock=u.heat+u.heat2+60*cans.filter(i=>full(u,i)).length;
+  if(stock<(a+b+2)*10)return;
+  const f=path.length*2+a+b;
+  (bins[f]??=[]).push([u,path]);lo=Math.min(lo,f);hi=Math.max(hi,f)
+ }
+ add(start,[]);
+ while(lo<=hi){
+  const node=bins[lo]?.pop();
+  if(!node){lo++;continue}
+  const [u,path]=node;
+  const k=[u.p,u.q,u.heat,u.heat2,u.turn%2,u.taken,+u.access,u.d];
+  if(u.d>=0)for(const v of u.trail)k.push(v.i*4+v.life);
+  const id=k.join(',');
+  if(seen.has(id))continue;
+  seen.add(id);
+  const one=teamMoves(u,0),two=teamMoves(u,1);
+  for(const a of one)for(const b of two){
+   const cmd=[a,b],v=teamStep(u,cmd);
+   if(v.end==='win')return [...path,cmd];
+   if(!v.end&&!v.problem)add(v,[...path,cmd])
+  }
+ }
+ return null
+}
 let patrol,beams,level,area,map,exit,home,adj,cans,portal,archive,key,moves;
 const X=i=>i%8,Y=i=>Math.floor(i/8),dist=(a,b)=>Math.abs(X(a)-X(b))+Math.abs(Y(a)-Y(b));
 const cells=Array.from({length:64},(_,i)=>i),near=i=>adj[i];
@@ -873,7 +1092,7 @@ function configure(n,pack=levels){
 }
 const land=i=>i===area.flow?area.to:map[i]==='O'?portal.find(j=>j!==i):i;
 configure(0);
-const initial=(heat=100)=>area.echo?recording():suit(heat);
+const initial=(heat=100)=>area.coop?teamStart():area.echo?recording():suit(heat);
 const suit=heat=>({p:home,d:map.indexOf('D'),heat,turn:0,trail:[],bait:null,used:false,end:'',reason:'',last:null,taken:0,log:false,access:key<0,gain:0});
 const full=(s,i)=>map[i]==='C'&&!(s.taken&(1<<cans.indexOf(i)));
 const targets=s=>s.d<0||area.noLure?[]:near(s.d).filter(i=>i!==s.p&&i!==exit&&map[i]!=='~');
@@ -966,7 +1185,7 @@ function solve(s,logs=false,save=false,minimum=10,link=false){
 const needs=[20,30,20,20,20,20,30,40,30,40,40,40,30,40,60,40,30,40,50,50,10],storyNeeds=[20,30,20,50,50,20,30,40,30,40,40,40,30,50,60,40,60,60,50,50,10],localNeeds=[20,30,20,20,20,20,30,40,30,30,40,40,30,40,60,40,30,40,50,50,10];
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
-const collections={campaign:levels,training:lessons,special:challenges,echo:echoes};
+const collections={campaign:levels,training:lessons,special:challenges,echo:echoes,coop:partners};
 const campaignKey='thermal-trail-mayak-2';
 const memory=new Map();
 let mode='campaign',playing=false,practice=false,savedOK=true;
@@ -1038,6 +1257,7 @@ function selectSide(n){
 function nextSide(){
  const pack=collections[mode];
  if(level+1<pack.length)openRoom(mode,level+1,practice);
+ else if(area.coop)practice?openAdmin():showHome();
  else if(area.echo)practice?openAdmin():openEchoArchive();
  else showHome(mode==='special'?'special':'home')
 }
@@ -1068,6 +1288,7 @@ function sideTip(){
  return area.intro
 }
 function sideResult(){
+ if(area.coop)return teamResult();
  const win=success(),last=level===collections[mode].length-1,training=mode==='training';
  const reasons={timeout:['Время вышло','Пройдите барьеры за '+area.limit+' ходов.'],caught:['Дрон вас поймал','Сверьтесь с красными стрелками перед ходом.'],laser:['Лазер пробил костюм','Пересекайте барьер, когда виден бирюзовый пунктир.'],cold:['Вы замёрзли','Не расходуйте последнее тепло до выхода.'],win:['Недостаточно тепла','У шлюза нужно оставить '+reserve()+'%.']};
  $('outcome').textContent=win?(training?(last?'Обучение завершено':'Урок пройден'):'Испытание пройдено'):reasons[s.end][0];
@@ -1237,7 +1458,7 @@ function panorama(act){
 }
 let lastVista=-1;
 function setScenery(){
- const act=story()?Math.floor(level/4):area.echo?3:-1;
+ const act=story()?Math.floor(level/4):area.coop?1:area.echo?3:-1;
  if(lastVista===act)return;
  $('vista').innerHTML=act<0?'':panorama(act);
  lastVista=act
@@ -1249,7 +1470,7 @@ const icon=id=>'<svg aria-hidden="true" viewBox="0 0 80 80"><use href="#'+id+'"/
 function menu(){
  const won=success(),act=story()?Math.floor(level/4):area.chapter||0;
  $('routeBtn').hidden=practice||mode==='training';
- $('routeBtn').lastChild.textContent=story()?'Маршрут':area.echo?'Архив':'Испытания';
+ $('routeBtn').lastChild.textContent=story()?'Маршрут':area.coop?'Журнал':area.echo?'Архив':'Испытания';
  $('droneKey').parentElement.hidden=s.d<0;
  $('lure').hidden=s.d<0||!!area.noLure;
  $('supply').hidden=!cans.length;
@@ -1260,7 +1481,7 @@ function menu(){
  const colors=[['#2a4459','#142839'],['#255055','#102e36'],['#38435c','#191f3a'],['#4a3958','#271b35'],['#564149','#261c2b']][act];
  $('floor').children[0].setAttribute('stop-color',colors[0]);$('floor').children[1].setAttribute('stop-color',colors[1]);
  if(!story()){
-  const pack=collections[mode],name=mode==='training'?'Обучение':area.echo?'Эхо':'Испытания';
+  const pack=collections[mode],name=mode==='training'?'Обучение':area.coop?'Вдвоём':area.echo?'Эхо':'Испытания';
   $('levels').innerHTML=pack.map((a,i)=>'<button data-level="'+i+'" title="'+a.name+'" '+(i===level?'aria-current="step"':'')+' class="'+(!practice&&sideRecord(mode,i)||i===level&&won?'done':'')+'"><b>'+pad(i+1)+'</b><span>'+a.name+'</span></button>').join('');
   $('count').textContent=name+' / '+(level+1)+' из '+pack.length;
   $('subtitle').textContent=pad(level+1)+' / '+area.label;
@@ -1291,6 +1512,11 @@ function menu(){
 }
 function record(){
  const old=records[level];
+ if(area.coop){
+  const total=s.heat+s.heat2;
+  if(!old||old.heat<total||old.heat===total&&old.turn>s.turn)records[level]={heat:total,turn:s.turn};
+  return
+ }
  if(!old||old.heat<s.heat||old.heat===s.heat&&old.turn>s.turn)records[level]={heat:s.heat,turn:s.turn};
 }
 function snapshot(){return {heat:s.heat,turn:s.turn,log:s.log,linked:!!s.linked,cans:countCans(s)}}
@@ -1299,6 +1525,7 @@ function enter(n){
 }
 function routeMenu(){if(busy)return;
  if(practice)return openAdmin();
+ if(area.coop)return teamJournal();
  if(area.echo)return openEchoArchive();
  if(!story())return showHome('special');
  const won=s.end==='win'&&s.heat>=needs[level+1],run=won?[...historyRun,snapshot()]:historyRun;
@@ -1352,7 +1579,7 @@ const vents=[0,5,15,17,26,38,47,56,60,63];
 // These windows replace blocked tiles only. Numbers match the crew manifest.
 const pods={0:[3,11,19],1:[29,30,31],2:[5,6,29],3:[26,28,43],17:[2,7,9,13,16,19,20,23,34,37,40,47]};
 const isPod=i=>story()&&area.id!=='old-fork'&&pods[level]?.includes(i);
-const bulkheads=()=>area.echo||mode==='training'||area.id==='fork';
+const bulkheads=()=>area.coop||area.echo||mode==='training'||area.id==='fork';
 function bulkhead(i){
  // A continuous rim outlines corridors, leaving the surrounding machinery dim.
  const open=j=>j>=0&&j<64&&dist(i,j)===1&&(map[j]!=='#'||isPod(j));
@@ -1389,6 +1616,7 @@ const turns=n=>n%100>=11&&n%100<=14?'ходов':n%10===1?'ход':n%10>=2&&n%10
 function recommend(logs=false,warm=false){
  if(s.end||busy)return;
  clearUI();
+ if(area.coop)return teamHint();
  if(s.recording)return suggestEcho();
  const threshold=logs&&story()?storyNeeds[level+1]:reserve();
  let path=solve(s,logs,warm,threshold),limited=false;
@@ -1570,6 +1798,9 @@ const audio=(()=>{
  let ctx,player,fx,noise;
  let prefs={music:true,sound:true,theme:0};
  try{Object.assign(prefs,JSON.parse(localStorage.getItem('mayak-sound'))||{})}catch{}
+ // Local QA and quiet copies must never start audio on the first move.
+ const quiet=document.body.dataset.quiet!=null||['localhost','127.0.0.1','[::1]'].includes(window.location?.hostname);
+ if(quiet)prefs.music=prefs.sound=false;
  prefs.theme=prefs.theme===1?1:0;
  function note(bus,when,f,d,vol,shape='sine',attack=.012,end=0,pan=0){
   const o=ctx.createOscillator(),g=ctx.createGain(),p=ctx.createStereoPanner();
@@ -1598,7 +1829,7 @@ const audio=(()=>{
  }
  function unlock(event){
   // Let the first click on mute change the preference before starting audio.
-  if(event?.target?.closest?.('#music'))return;
+  if(!prefs.music&&!prefs.sound||event?.target?.closest?.('#music'))return;
   if(!ctx){
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
    try{
@@ -1666,7 +1897,7 @@ const audio=(()=>{
    tone(f*2.001,.44,.012,0,at,.022)
   })
  }
- function savePrefs(){try{localStorage.setItem('mayak-sound',JSON.stringify(prefs))}catch{}}
+ function savePrefs(){if(quiet)return;try{localStorage.setItem('mayak-sound',JSON.stringify(prefs))}catch{}}
  $('theme').onchange=e=>{
   prefs.theme=Number(e.target.value);
   unlock();update();savePrefs()
@@ -1698,6 +1929,7 @@ function burst(i,c){
 function vector(i,j){return [(X(j)-X(i))*80,(Y(j)-Y(i))*80]}
 const pos=(x,y)=>'translate('+x+'px,'+y+'px)';
 async function animateTurn(before,next,a){
+ if(area.coop)return animateTeam(before,next);
  const walk=a.type==='walk',flow=walk&&a.i===area.flow,lift=walk&&map[a.i]==='O';
  const player=$('walker'),bot=$('hunter');
  const [dx,dy]=vector(before.p,a.i);
@@ -1879,6 +2111,7 @@ function showHome(view='home'){
  $('campaignInfo').textContent=campaign?.state?(n===levels.length-1&&campaign.state.end==='win'?'Кампания завершена · Итоги':'Продолжить · '+pad(n+1)+' / '+levels.length+' · '+levels[n].name):'Операция «Маяк» · 20 отсеков';
  $('trainingInfo').textContent='Пройдено '+completed('training')+' из '+lessons.length;
  $('specialInfo').textContent='Пройдено '+completed('special')+' из '+challenges.length;
+ $('teamInfo').textContent='Одна клавиатура · '+completed('coop')+' из '+partners.length;
  $('echoInfo').textContent='Архив запусков · '+completed('echo')+' из '+echoes.length;
  $('resumeNote').textContent=savedOK?'':'Сохранение недоступно. Прогресс останется только до закрытия страницы.';
  if(view==='special'){
@@ -2046,8 +2279,216 @@ function echoActors(){
  const body=i===s.d?ring(36,'#eba8ff')+'<g transform="translate(46 1) scale(.43)">'+glow+'</g>':tint('#bb79ff',.36)+glow+scan;
  return out+at(i,'<g id="'+(s.recording?'walker':'echoGhost')+'">'+body+'</g>')
 }
+let pendingTeam=[null,null],teamAdvice=null;
+const suitColors=['#69e7ff','#ffbb67'];
+const teamKeys=[{KeyW:-8,KeyA:-1,KeyS:8,KeyD:1,KeyQ:0,KeyE:GIVE},
+ {ArrowUp:-8,ArrowLeft:-1,ArrowDown:8,ArrowRight:1,Enter:0,NumpadEnter:0,ShiftRight:GIVE}];
+const commandName=a=>a===GIVE?'передать 20%':a===0?'ждать':directions[a];
+const problemText={double:'Выберите одного отправителя. Второй игрок может сделать шаг или подождать.',
+ collision:'Не занимайте одну клетку и не проходите сквозь друг друга. Один может подождать.',
+ key:'Перед входом в шлюз одному из вас нужно забрать синюю карту.',
+ 1:'В момент входа в ворота А напарник должен оказаться на круглой плите А.',
+ 2:'В момент входа в ворота Б напарник должен оказаться на круглой плите Б.'};
+$('teamStart').onclick=()=>{
+ const next=partners.findIndex((a,i)=>!sideRecord('coop',i));
+ openRoom('coop',next<0?0:next)
+};
+function teamJournal(){
+ $('teamEntries').innerHTML=partners.map((a,i)=>{
+  const best=sideRecord('coop',i);
+  return '<button data-pair="'+i+'"><b>'+pad(i+1)+' · '+a.name+'</b><small>'+(best?best.turn+' '+turns(best.turn)+' · '+best.heat+'% на двоих':'Открыть уровень')+'</small></button>'+(best?'<p>'+a.line+'</p>':'')
+ }).join('');
+ $('teamDiary').showModal();$('teamDiary').scrollTop=0
+}
+$('teamEntries').onclick=e=>{
+ const b=e.target.closest('button[data-pair]');
+ if(b){$('teamDiary').close();openRoom('coop',Number(b.dataset.pair))}
+};
+function teamResult(){
+ const won=success(),last=level===partners.length-1,who='Игрок '+(s.victim+1);
+ $('outcome').textContent=won?(last?'Общая память':'Оба в шлюзе!'):s.end==='cold'?who+' без тепла':s.end==='laser'?who+' попал под луч':who+' пойман';
+ $('score').textContent='Ходов '+s.turn+'   /   ① '+s.heat+'%    ② '+s.heat2+'%';
+ $('reason').textContent=won?(practice?'Тестовый запуск. Журнал не изменился.':'В журнале '+partners.filter((a,i)=>sideRecord('coop',i)).length+' из '+partners.length+' записей.'):s.end==='cold'?'Для выхода нужен запас хотя бы 10% после шага. Поделитесь теплом или измените маршрут.':s.end==='laser'?'Шагайте на бирюзовый пунктир и сразу уходите с луча.':'Удерживайте часового на ромбе, пока напарник не минует пост.';
+ $('logLine').hidden=!won;$('logLine').textContent=won?area.line:'';
+ $('next').hidden=!won;$('next').textContent=last?(practice?'Выбрать уровень':'В главное меню'):'Дальше · '+partners[level+1].name+' →';
+ $('rewind').hidden=!prev||!canUndo;$('retry').textContent='Повторить вдвоём'
+}
+function cancelTeam(){
+ if(busy||!area.coop||s.end)return;
+ clearUI();draw()
+}
+$('cancelPair').onclick=cancelTeam;
+function teamKey(e){
+ for(const j of [0,1]){
+  const a=teamKeys[j][e.code];
+  if(a==null)continue;
+  e.preventDefault();chooseTeam(j,a);return true
+ }
+ return false
+}
+function chooseTeam(j,a){
+ if(!playing||!area.coop||busy||s.end||teamPos(s)[j]===exit)return;
+ if(!teamMoves(s,j).includes(a)){
+  msg=a===GIVE?['Передача недоступна','Встаньте рядом. Нужно от 40% у отправителя и до 80% у получателя.']:['Игрок '+(j+1)+' · путь закрыт','Выберите свободную клетку или подождите.'];
+  return draw()
+ }
+ pendingTeam[j]=a;msg=null;
+ if(teamAdvice&&teamAdvice[j]!==a)teamAdvice=null;
+ const cmd=pendingTeam.map((x,k)=>teamPos(s)[k]===exit?0:x);
+ if(cmd.includes(null))return draw();
+ const state=teamStep(s,cmd);
+ if(state.problem){
+  clearUI();msg=['Ход не потрачен',problemText[state.problem]];return draw()
+ }
+ teamControls();
+ return act({state})
+}
+$('teamPads').onclick=e=>{
+ const b=e.target.closest('button[data-cmd]');
+ if(b)return chooseTeam(Number(b.dataset.suit),Number(b.dataset.cmd))
+};
+function teamClick(i){
+ const candidates=[0,1].filter(j=>{
+  const p=teamPos(s)[j];
+  return p!==exit&&(i===p||near(p).includes(i)&&i!==s.d)
+ });
+ if(candidates.length){
+  const j=candidates.find(j=>pendingTeam[j]==null&&teamPos(s)[j]===i)??candidates.find(j=>pendingTeam[j]==null)??candidates[0];
+  return chooseTeam(j,i-teamPos(s)[j])
+ }
+ msg=['Выберите соседнюю клетку','Если оба рядом, используйте цветные панели. Нажатие на костюм означает ожидание.'];draw()
+}
+function teamHint(){
+ const path=teamPlan(s);
+ if(!path)msg=['Дальше пути нет',prev&&canUndo?'Отмените общий ход или повторите уровень.':'Повторите уровень и проверьте, где можно сберечь тепло.'];
+ else{
+  teamAdvice=path[0];
+  msg=['Следующий общий ход',teamAdvice.map((a,j)=>'Игрок '+(j+1)+' — '+(teamPos(s)[j]===exit?'в шлюзе':commandName(a))).join('. ')+'.']
+ }
+ draw()
+}
+function teamTip(){
+ if(s.end)return success()?['Вы справились вместе',practice?'Тест завершён.':'Загляните в журнал, чтобы перечитать найденные записи.']:['Попробуйте ещё раз',area.help];
+ if(msg)return msg;
+ const chosen=pendingTeam.findIndex(c=>c!=null);
+ if(chosen>=0)return ['Ждём игрока '+(2-chosen),'Игрок '+(chosen+1)+' — '+commandName(pendingTeam[chosen])+'. До хода напарника команду можно изменить.'];
+ if(teamPos(s).includes(exit))return ['Один уже в шлюзе','Игрок '+(s.p===exit?2:1)+' может идти самостоятельно. У напарника тепло больше не убывает.'];
+ if(s.last?.includes(GIVE))return ['Передано 20% тепла','Игрок '+(2-s.last.indexOf(GIVE))+' получил тепло. За общий ход каждый костюм потратил 10%.'];
+ if(s.reason==='beacon')return ['Часовой у ромба','Удерживайте пульт, пока напарник не отойдёт от дрона.'];
+ if(teamPos(s).some(p=>laser(p,s.turn+1,s)))return ['Уходите с луча','Лазер включится на следующем ходу.'];
+ if(s.turn&&level===0)return ['Каждый ход стоит 10%','Дойдите до шлюза с остатком хотя бы 10% у каждого. Пауза тоже расходует тепло.'];
+ if(level===1&&s.turn)return ['Держитесь рядом','Если тепло уже передано, идите к шлюзу разными путями.'];
+ return [s.turn?'Действуйте вместе':'Выберите по команде',area.help]
+}
+function teamControls(){
+ $('teamPanel').hidden=$('mateKey').hidden=!area.coop;
+ $('youKey').textContent=area.coop?'Игрок 1':'Вы';
+ if(!area.coop)return;
+ $('hint').textContent='Подсказка для двоих';
+ $('cancelPair').disabled=pendingTeam.every(x=>x==null)||busy;
+ $('teamPads').innerHTML=teamPos(s).map((p,j)=>{
+  const heat=teamHeat(s)[j],picked=pendingTeam[j],allowed=teamMoves(s,j);
+  const label=p===exit?'В шлюзе':picked==null?(j?'Стрелки':'W A S D'):'✓ '+commandName(picked);
+  function button(a,text){
+   const cls=[picked===a?'chosen':'',teamAdvice?.[j]===a?'suggested':''].join(' ');
+   const disabled=s.end||p===exit||!allowed.includes(a);
+   return '<button class="'+cls+'" data-suit="'+j+'" data-cmd="'+a+'" aria-label="Игрок '+(j+1)+' · '+commandName(a)+'" aria-pressed="'+(picked===a)+'" '+(disabled?'disabled':'')+'>'+text+'</button>'
+  }
+  return '<div class="pilot" style="--suit:'+suitColors[j]+'"><div class="row"><b>Игрок '+(j+1)+'</b><strong class="'+(heat<=20&&p!==exit?'danger':'')+'">'+heat+'%</strong></div>'+
+   '<div class="fuel"><i style="width:'+heat+'%"></i></div><div class="chosenMove">'+label+'</div>'+
+   '<div class="directionPad">'+[-1,-8,8,1].map(a=>button(a,echoMark(a))).join('')+'</div>'+
+   '<div class="pairActions">'+button(0,'Ждать <kbd>'+(j?'Enter':'Q')+'</kbd>')+button(GIVE,'Отдать 20% <kbd>'+(j?'⇧ прав.':'E')+'</kbd>')+'</div></div>'
+ }).join('')
+}
+function teamTile(i){
+ const c=map[i];
+ if(c==='a'||c==='b')return tint('#b794ff',.23)+'<circle cx="40" cy="40" r="28" fill="#573987" stroke="#d8baff" stroke-width="4"/>'+echoLetter(c);
+ if(c==='1'||c==='2'){
+  const pad=map.indexOf(c==='1'?'a':'b');
+  const held=teamPos(s).some((p,j)=>teamTarget(p,pendingTeam[j]??0)===pad);
+  const color=held?'#77ffc7':'#d6a8ff';
+  return tint(color,.18)+'<path d="M10 15V65M70 15V65'+(held?'':'M10 22H70M10 58H70')+'" stroke="'+color+'" stroke-width="6"/><rect x="21" y="20" width="38" height="40" rx="6" fill="#1e1932" stroke="'+color+'" stroke-width="2"/>'+echoLetter(c)
+ }
+ if(c==='!')return '<path d="M40 7L73 40 40 73 7 40Z" fill="#551536" stroke="#ff98cc" stroke-width="4"/>'+ring(12,'#ffc4e5');
+ if(c==='t')return tint('#ff91bb',.24)+'<g fill="none" stroke="#ffc2df" stroke-width="5" stroke-linecap="round"><path d="M21 19Q2 40 21 61M29 27Q17 40 29 53M51 27Q63 40 51 53M59 19Q78 40 59 61"/><circle cx="40" cy="40" r="5"/></g>';
+ return ''
+}
+function paintTeam(){
+ let html='',intent='';
+ for(const i of cells)if('ab12!t'.includes(map[i]))html+=at(i,teamTile(i));
+ for(const i of beams)html+=at(i,laserSprite(laser(i,s.turn+1,s)));
+ for(const i of cans)if(full(s,i))html+=at(i,use('can'));
+ if(!s.access)html+=at(key,use('card'))+at(exit,tint('#132543',.8)+use('lock'));
+ for(const v of s.trail)html+=at(v.i,'<g opacity="'+(.25+v.life*.23)+'">'+tint(suitColors[v.owner],.18)+turn(v.dir,use('prints'))+'</g>');
+ const pos=teamPos(s);
+ for(const j of [0,1]){
+  const p=pos[j],color=suitColors[j];
+  if(p===exit){
+   html+=at(exit,'<g transform="translate('+(j?49:1)+' 0)">'+teamBadge(j)+'</g>');continue
+  }
+  if(!s.end)for(const d of teamMoves(s,j)){
+   if(d===0||d===GIVE)continue;
+   const i=p+d,selected=pendingTeam[j]===d,guided=teamAdvice?.[j]===d;
+   const fill=laser(i,s.turn+1,s)?'#ff5f77':color;
+   let cue=tint(fill,selected?.39:.085);
+   if('.PQD'.includes(map[i])&&!pos.includes(i)){
+    const overlap=dist(i,pos[1-j])===1&&pos[1-j]!==exit;
+    const glyph=turn(d,iconArrow(fill,48));
+    cue+=overlap?'<g transform="translate('+(j?32:0)+' 16) scale(.6)">'+glyph+'</g>':glyph
+   }
+   html+=at(i,cue);
+   if(selected||guided)intent+=at(i,ring(34,guided?'white':color))
+  }
+  html+=at(p,'<g id="pilot'+j+'">'+tint(color,.26)+'<g class="suit'+j+'">'+use('player')+'</g>'+teamBadge(j)+'</g>')
+ }
+ if(s.d>=0){
+  html+=at(s.d,'<g id="hunter">'+tint('#ff5274',.21)+use('sensor')+use('bot')+'</g>');
+  if(!s.end){
+   const cmd=teamAdvice||pendingTeam.map(x=>x??0),forecast=teamStep(s,cmd);
+   if(!forecast.problem)intent+=arrow(s.d,forecast.d)
+  }
+ }
+ $('play').innerHTML=html;$('intent').innerHTML=intent;
+ const [title,info]=teamTip();
+ $('title').textContent=title;$('info').textContent=info
+}
+function teamBadge(j){
+ return '<circle cx="15" cy="15" r="14" stroke="#101c29" stroke-width="2" fill="'+suitColors[j]+'"/><text x="15" y="22" text-anchor="middle" fill="#041322" font-size="20" font-weight="900">'+(j+1)+'</text>'
+}
+async function animateTeam(before,next){
+ const short=reduce(),from=teamPos(before),to=teamPos(next);
+ $('turn').textContent='Общий ход';
+ for(const j of [0,1]){
+  if(from[j]===exit)continue;
+  const [x,y]=vector(from[j],to[j]);
+  const frames=x||y?[{transform:pos(0,0)},{transform:pos(x/2,y/2-5)},{transform:pos(x,y)}]:[{opacity:1},{opacity:.57},{opacity:1}];
+  motion($('pilot'+j),frames,195)
+ }
+ const giver=next.last.indexOf(GIVE);
+ if(giver>=0){
+  const [x,y]=vector(from[giver],to[1-giver]);
+  $('spark').innerHTML=at(from[giver],'<circle id="orb" cx="40" cy="40" r="10" filter="url(#glow)" fill="#ffb346"/>');
+  motion($('orb'),[{transform:pos(0,0)},{transform:pos(x,y)}],210);audio.play('link')
+ }else audio.play(next.last.some(Boolean)?'step':'wait');
+ await pause(short?20:215);
+ if(next.gain||next.gain2||giver>=0){
+  const p=giver>=0?to[1-giver]:next.gain?next.p:next.q;
+  burst(p,'#8effc9');audio.play('gain',X(p))
+ }else if(!before.access&&next.access)audio.play('key');
+ else if(to.some(p=>'abt'.includes(map[p])))audio.play('echoPad');
+ if(before.d>=0){
+  await pause(short?10:80);
+  $('turn').textContent='Ход дрона';
+  const [x,y]=vector(before.d,next.d);
+  if(x||y){motion($('hunter'),[{transform:pos(0,0)},{transform:pos(x,y)}],185);audio.play('drone',X(next.d))}
+  await pause(short?10:190)
+ }
+ if(next.end){audio.play(next.end);burst(next.end==='win'?exit:to[next.victim],next.end==='win'?'#ffde87':'#ff747e');await pause(short?0:130)}
+ else if(teamHeat(next).some((h,j)=>h<=20&&teamHeat(before)[j]>20))audio.play('warn')
+}
 const trailGuide={44:45,45:46,46:38,38:30,30:29,29:28,28:20};
 function paint(){
+ if(area.coop)return paintTeam();
  const actions=possible();
  let html=(area.echo?echoBoard():'')+drawDevice()+portal.map(i=>at(i,use('lift'))).join('');
  for(const i of beams)html+=at(i,laserSprite(laser(i,s.recording?1:s.turn+1,s)));
@@ -2123,7 +2564,7 @@ function draw(){
  $('result').hidden=!s.end;
  $('backtrack').hidden=!story()||startHeat>=needs[level];$('backtrack').textContent=level?'Вернуться в «'+levels[level-1].name+'»':'';
  $('target').classList.toggle('low',s.heat<reserve()+10*lower(s,false)&&!cans.some(i=>full(s,i)&&moves[s.p][i]*10<=s.heat));
- echoControls();
+ echoControls();teamControls();
  if(s.end&&!story())sideResult();
  else if(s.end){
  const win=s.end==='win',complete=win&&final(),rescue=countLogs()===levels.length;
@@ -2147,10 +2588,10 @@ function draw(){
  }
  paint()
 }
-function clearUI(){aim=false;msg=advice=hover=null;$('toast').hidden=true}
+function clearUI(){pendingTeam=[null,null];teamAdvice=null;aim=false;msg=advice=hover=null;$('toast').hidden=true}
 async function act(a){
  if(!a||s.end||busy)return;
- const next=previewTurn().results.get(a)||step(s,a);
+ const next=area.coop?a.state:previewTurn().results.get(a)||step(s,a);
  busy=true;document.body.classList.add('moving');
  try{await animateTurn(s,next,a)}
  catch(e){console.warn('Пропуск анимации',e)}
@@ -2158,7 +2599,7 @@ async function act(a){
  prev=s;s=next;
  if(success()){record();prev=null;menu()}
  clearUI();persist();draw();
- if(s.gain&&!s.end){
+ if(!area.coop&&s.gain&&!s.end){
   const el=$('toast');el.textContent='+'+s.gain+'%';el.style.left=(X(s.p)+.5)*12.5+'%';el.style.top=(Y(s.p)+.18)*12.5+'%';
   el.hidden=false;el.classList.remove('rise');void el.offsetWidth;el.classList.add('rise');
  }
@@ -2166,14 +2607,15 @@ async function act(a){
 $('toast').onanimationend=()=>$('toast').hidden=true;
 function restart(){if(busy)return;s=area.echo&&!s.recording?playback(s.tape):initial(startHeat);prev=null;canUndo=true;clearUI();menu();station();persist();draw()}
 function undo(){
+ if(!busy&&area.coop&&pendingTeam.some(x=>x!=null))return cancelTeam();
  if(!busy&&s.recording&&s.turn){audio.play('undo');return changePhase(recording(s.tape.slice(0,-1)))}
  if(!busy&&prev&&canUndo){audio.play('undo');s=prev;prev=null;canUndo=false;clearUI();persist();draw()}}
 function toggle(){if(busy||$('lure').disabled)return;const next=!aim;clearUI();aim=next;draw()}
 function cell(e){let b=$('map').getBoundingClientRect();return Math.floor((e.clientX-b.left)*8/b.width)+8*Math.floor((e.clientY-b.top)*8/b.height)}
-$('map').addEventListener('pointermove',e=>{if(busy||e.pointerType==='touch'||s.end)return;const i=cell(e);let a=possible().find(v=>v.i===i)||null;if(hover?.i!==a?.i){hover=a;paintForecast()}});
+$('map').addEventListener('pointermove',e=>{if(area.coop||busy||e.pointerType==='touch'||s.end)return;const i=cell(e);let a=possible().find(v=>v.i===i)||null;if(hover?.i!==a?.i){hover=a;paintForecast()}});
 $('map').addEventListener('pointerleave',()=>{if(!busy&&hover){hover=null;paintForecast()}});
 $('map').onclick=e=>{
- if(busy||s.end)return;let i=cell(e),a=possible().find(v=>v.i===i);if(a)return act(a);
+ if(busy||s.end)return;let i=cell(e);if(area.coop)return teamClick(i);let a=possible().find(v=>v.i===i);if(a)return act(a);
  hover=advice=null;
  if(area.echo&&(msg=echoCell(i)))return draw();
  msg=aim?['Цель вне зоны броска','Нажмите на оранжевую клетку рядом с дроном.']:
@@ -2206,12 +2648,13 @@ $('next').onclick=()=>{
 };
 $('warm').onclick=()=>recommend(false,true);$('hint').onclick=()=>recommend(false);$('logHint').onclick=()=>recommend(true);
 $('reset').onclick=$('retry').onclick=restart;$('undo').onclick=$('rewind').onclick=undo;$('lure').onclick=toggle;
-$('wait').onclick=()=>!$('wait').disabled&&act({type:'wait',i:s.p});
+$('wait').onclick=()=>!area.coop&&!$('wait').disabled&&act({type:'wait',i:s.p});
 $('backtrack').onclick=()=>returnTo(level-1);
 $('help').onclick=()=>$('rules').showModal();
 document.addEventListener('keydown',e=>{
  if(busy){if(e.code.startsWith('Arrow'))e.preventDefault();return}
  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||document.querySelector('dialog[open]'))return;
+ if(playing&&area.coop&&!s.end&&teamKey(e))return;
  if(e.target?.tagName==='SELECT')return;
  if(e.code==='Escape'&&!aim)return showHome();
  if(!playing)return;

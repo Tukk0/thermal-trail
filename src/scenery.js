@@ -59,7 +59,7 @@ function panorama(act){
 }
 let lastVista=-1;
 function setScenery(){
- const act=story()?Math.floor(level/4):area.echo?3:-1;
+ const act=story()?Math.floor(level/4):area.coop?1:area.echo?3:-1;
  if(lastVista===act)return;
  $('vista').innerHTML=act<0?'':panorama(act);
  lastVista=act

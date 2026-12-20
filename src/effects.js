@@ -16,6 +16,7 @@ function burst(i,c){
 function vector(i,j){return [(X(j)-X(i))*80,(Y(j)-Y(i))*80]}
 const pos=(x,y)=>'translate('+x+'px,'+y+'px)';
 async function animateTurn(before,next,a){
+ if(area.coop)return animateTeam(before,next);
  const walk=a.type==='walk',flow=walk&&a.i===area.flow,lift=walk&&map[a.i]==='O';
  const player=$('walker'),bot=$('hunter');
  const [dx,dy]=vector(before.p,a.i);

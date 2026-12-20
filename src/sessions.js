@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
-const collections={campaign:levels,training:lessons,special:challenges,echo:echoes};
+const collections={campaign:levels,training:lessons,special:challenges,echo:echoes,coop:partners};
 const campaignKey='thermal-trail-mayak-2';
 const memory=new Map();
 let mode='campaign',playing=false,practice=false,savedOK=true;
@@ -72,6 +72,7 @@ function selectSide(n){
 function nextSide(){
  const pack=collections[mode];
  if(level+1<pack.length)openRoom(mode,level+1,practice);
+ else if(area.coop)practice?openAdmin():showHome();
  else if(area.echo)practice?openAdmin():openEchoArchive();
  else showHome(mode==='special'?'special':'home')
 }
@@ -102,6 +103,7 @@ function sideTip(){
  return area.intro
 }
 function sideResult(){
+ if(area.coop)return teamResult();
  const win=success(),last=level===collections[mode].length-1,training=mode==='training';
  const reasons={timeout:['Время вышло','Пройдите барьеры за '+area.limit+' ходов.'],caught:['Дрон вас поймал','Сверьтесь с красными стрелками перед ходом.'],laser:['Лазер пробил костюм','Пересекайте барьер, когда виден бирюзовый пунктир.'],cold:['Вы замёрзли','Не расходуйте последнее тепло до выхода.'],win:['Недостаточно тепла','У шлюза нужно оставить '+reserve()+'%.']};
  $('outcome').textContent=win?(training?(last?'Обучение завершено':'Урок пройден'):'Испытание пройдено'):reasons[s.end][0];

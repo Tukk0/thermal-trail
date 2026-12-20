@@ -3,9 +3,9 @@ const admin=process.argv.includes('--admin');
 const html=fs.readFileSync(admin?'thermal-trail-admin.html':'thermal-trail.html','utf8'),script=html.split('<script>')[1].split('</script>')[0];
 const saves=new Map();
 const ids=new Set(Array.from(html.matchAll(/ id="([^"]+)"/g),m=>m[1]));
-function boot(){
+function boot(quiet=false){
  const elements={},document={
-  body:{dataset:{},classList:{add(){},remove(){}}},
+  body:{dataset:quiet?{quiet:''}:{},classList:{add(){},remove(){}}},
   querySelectorAll(){return []},
   getElementById(id){
    assert.ok(ids.has(id)||['walker','hunter','orb'].includes(id),id);
@@ -64,7 +64,7 @@ async function testAdmin(){
   assert.ok(!practice);assert.equal(level,0);assert.equal(s.turn,1);
  `);
  assert.deepEqual(saves,checkpoint);
- console.log('Admin: all 34 levels, heat presets, carry, finale, return and save isolation OK');
+ console.log('Admin: all 44 levels, heat presets, carry, finale, return and save isolation OK');
 }
 async function testOldSave(){
  const key='thermal-trail-mayak-2';
@@ -137,13 +137,46 @@ async function testEcho(){
  assert.equal(saves.get('thermal-trail-mayak-2'),checkpoint);
  console.log('Echo UI, undo, edit, reload, archive and separate saves OK')
 }
+async function testTeam(){
+ saves.clear();
+ let run=boot();
+ await run('openRoom("campaign");recommend();act(advice)');
+ const checkpoint=saves.get('thermal-trail-mayak-2');
+ run('showHome();$("teamStart").onclick();assert.equal(mode,"coop");assert.ok(!$("teamPanel").hidden)');
+ run('teamKey({code:"KeyD",preventDefault(){}});assert.equal(s.turn,0);assert.equal(pendingTeam[0],1);cancelTeam();assert.equal(pendingTeam[0],null)');
+ await run('chooseTeam(1,1);chooseTeam(0,1)');
+ run('assert.equal(s.turn,1);assert.equal(s.p,18);assert.equal(s.q,42);assert.equal(s.heat2,80)');
+ run=boot();
+ run('$("teamStart").onclick();assert.equal(s.turn,1);assert.equal(s.heat2,80);undo();assert.deepEqual(s,initial());restart()');
+ for(let i=0;i<10;i++){
+  run('assert.equal(level,'+i+');assert.equal(mode,"coop")');
+  if(i===1){
+   run('chooseTeam(1,-8);chooseTeam(0,8);assert.equal(s.turn,0);assert.equal(pendingTeam[0],null)');
+   await run('chooseTeam(0,GIVE);chooseTeam(1,1)');
+   run('assert.equal(s.heat,70);assert.equal(s.heat2,70);undo();assert.deepEqual(s,initial());restart()')
+  }
+  await run('(async()=>{while(!s.end){recommend();assert.ok(teamAdvice,area.name);const cmd=teamAdvice.slice(),positions=teamPos(s);for(const j of [0,1])if(positions[j]!==exit)await chooseTeam(j,cmd[j]);assert.ok(s.turn<=21)}assert.ok(success());assert.ok(sideRecord(mode,level));assert.equal($("logLine").textContent,area.line)})()');
+  run('$("next").onclick()')
+ }
+ run('assert.equal(playing,false);$("teamStart").onclick();routeMenu();assert.ok($("teamDiary").open);assert.ok($("teamEntries").innerHTML.includes(partners[9].line));$("teamDiary").close();showHome();$("startCampaign").onclick();assert.equal(s.turn,1);assert.ok($("teamPanel").hidden)');
+ assert.equal(saves.get('thermal-trail-mayak-2'),checkpoint);
+ console.log('Coop input, save, undo, ten wins and journal OK')
+}
 async function test(){
+ await testTeam();
  await testEcho();
  await testSectorSaves();
  await testOldSave();
  assert.equal(ids.has('adminBtn'),admin);
  if(admin)await testAdmin();
  // Muting music stays independent of the selected theme and the effects switch.
+ const quietPrefs=JSON.stringify({music:true,sound:true,theme:1});
+ saves.set('mayak-sound',quietPrefs);
+ const quiet=boot(true);
+ quiet('assert.equal($("music").title,"Включить музыку");assert.equal($("sound").title,"Включить звуки");$("music").onclick();$("sound").onclick()');
+ assert.equal(saves.get('mayak-sound'),quietPrefs);
+ saves.delete('mayak-sound');
+ console.log('Quiet preview ignores enabled audio preferences and leaves them intact');
  const muted=boot();
  muted('$("music").onclick();$("theme").onchange({target:{value:"1"}});openRoom("training");showHome()');
  assert.deepEqual(JSON.parse(saves.get('mayak-sound')),{music:false,sound:true,theme:1});

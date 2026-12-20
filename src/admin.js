@@ -11,7 +11,7 @@ function showPack(kind){
  $('entryOptions').hidden=kind!=='campaign';
  $('jumpList').innerHTML=collections[kind].map((room,i)=>
   '<button data-jump="'+i+'"'+(playing&&mode===kind&&level===i?' aria-current="step"':'')+'>'+
-  '<b>'+pad(i+1)+'</b>'+room.name+'<small>'+entryHeat(kind,i)+'%</small></button>'
+  '<b>'+pad(i+1)+'</b>'+room.name+'<small>'+entryHeat(kind,i)+'%'+(room.coop?' / '+room.second+'%':'')+'</small></button>'
  ).join('')
 }
 function openAdmin(){

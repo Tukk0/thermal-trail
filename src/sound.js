@@ -3,6 +3,9 @@ const audio=(()=>{
  let ctx,player,fx,noise;
  let prefs={music:true,sound:true,theme:0};
  try{Object.assign(prefs,JSON.parse(localStorage.getItem('mayak-sound'))||{})}catch{}
+ // Local QA and quiet copies must never start audio on the first move.
+ const quiet=document.body.dataset.quiet!=null||['localhost','127.0.0.1','[::1]'].includes(window.location?.hostname);
+ if(quiet)prefs.music=prefs.sound=false;
  prefs.theme=prefs.theme===1?1:0;
  function note(bus,when,f,d,vol,shape='sine',attack=.012,end=0,pan=0){
   const o=ctx.createOscillator(),g=ctx.createGain(),p=ctx.createStereoPanner();
@@ -31,7 +34,7 @@ const audio=(()=>{
  }
  function unlock(event){
   // Let the first click on mute change the preference before starting audio.
-  if(event?.target?.closest?.('#music'))return;
+  if(!prefs.music&&!prefs.sound||event?.target?.closest?.('#music'))return;
   if(!ctx){
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
    try{
@@ -99,7 +102,7 @@ const audio=(()=>{
    tone(f*2.001,.44,.012,0,at,.022)
   })
  }
- function savePrefs(){try{localStorage.setItem('mayak-sound',JSON.stringify(prefs))}catch{}}
+ function savePrefs(){if(quiet)return;try{localStorage.setItem('mayak-sound',JSON.stringify(prefs))}catch{}}
  $('theme').onchange=e=>{
   prefs.theme=Number(e.target.value);
   unlock();update();savePrefs()

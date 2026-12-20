@@ -28,7 +28,7 @@ function configure(n,pack=levels){
 }
 const land=i=>i===area.flow?area.to:map[i]==='O'?portal.find(j=>j!==i):i;
 configure(0);
-const initial=(heat=100)=>area.echo?recording():suit(heat);
+const initial=(heat=100)=>area.coop?teamStart():area.echo?recording():suit(heat);
 const suit=heat=>({p:home,d:map.indexOf('D'),heat,turn:0,trail:[],bait:null,used:false,end:'',reason:'',last:null,taken:0,log:false,access:key<0,gain:0});
 const full=(s,i)=>map[i]==='C'&&!(s.taken&(1<<cans.indexOf(i)));
 const targets=s=>s.d<0||area.noLure?[]:near(s.d).filter(i=>i!==s.p&&i!==exit&&map[i]!=='~');

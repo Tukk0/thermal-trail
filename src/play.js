@@ -1,5 +1,6 @@
 const trailGuide={44:45,45:46,46:38,38:30,30:29,29:28,28:20};
 function paint(){
+ if(area.coop)return paintTeam();
  const actions=possible();
  let html=(area.echo?echoBoard():'')+drawDevice()+portal.map(i=>at(i,use('lift'))).join('');
  for(const i of beams)html+=at(i,laserSprite(laser(i,s.recording?1:s.turn+1,s)));
@@ -75,7 +76,7 @@ function draw(){
  $('result').hidden=!s.end;
  $('backtrack').hidden=!story()||startHeat>=needs[level];$('backtrack').textContent=level?'Вернуться в «'+levels[level-1].name+'»':'';
  $('target').classList.toggle('low',s.heat<reserve()+10*lower(s,false)&&!cans.some(i=>full(s,i)&&moves[s.p][i]*10<=s.heat));
- echoControls();
+ echoControls();teamControls();
  if(s.end&&!story())sideResult();
  else if(s.end){
  const win=s.end==='win',complete=win&&final(),rescue=countLogs()===levels.length;
@@ -99,10 +100,10 @@ function draw(){
  }
  paint()
 }
-function clearUI(){aim=false;msg=advice=hover=null;$('toast').hidden=true}
+function clearUI(){pendingTeam=[null,null];teamAdvice=null;aim=false;msg=advice=hover=null;$('toast').hidden=true}
 async function act(a){
  if(!a||s.end||busy)return;
- const next=previewTurn().results.get(a)||step(s,a);
+ const next=area.coop?a.state:previewTurn().results.get(a)||step(s,a);
  busy=true;document.body.classList.add('moving');
  try{await animateTurn(s,next,a)}
  catch(e){console.warn('Пропуск анимации',e)}
@@ -110,7 +111,7 @@ async function act(a){
  prev=s;s=next;
  if(success()){record();prev=null;menu()}
  clearUI();persist();draw();
- if(s.gain&&!s.end){
+ if(!area.coop&&s.gain&&!s.end){
   const el=$('toast');el.textContent='+'+s.gain+'%';el.style.left=(X(s.p)+.5)*12.5+'%';el.style.top=(Y(s.p)+.18)*12.5+'%';
   el.hidden=false;el.classList.remove('rise');void el.offsetWidth;el.classList.add('rise');
  }
@@ -118,14 +119,15 @@ async function act(a){
 $('toast').onanimationend=()=>$('toast').hidden=true;
 function restart(){if(busy)return;s=area.echo&&!s.recording?playback(s.tape):initial(startHeat);prev=null;canUndo=true;clearUI();menu();station();persist();draw()}
 function undo(){
+ if(!busy&&area.coop&&pendingTeam.some(x=>x!=null))return cancelTeam();
  if(!busy&&s.recording&&s.turn){audio.play('undo');return changePhase(recording(s.tape.slice(0,-1)))}
  if(!busy&&prev&&canUndo){audio.play('undo');s=prev;prev=null;canUndo=false;clearUI();persist();draw()}}
 function toggle(){if(busy||$('lure').disabled)return;const next=!aim;clearUI();aim=next;draw()}
 function cell(e){let b=$('map').getBoundingClientRect();return Math.floor((e.clientX-b.left)*8/b.width)+8*Math.floor((e.clientY-b.top)*8/b.height)}
-$('map').addEventListener('pointermove',e=>{if(busy||e.pointerType==='touch'||s.end)return;const i=cell(e);let a=possible().find(v=>v.i===i)||null;if(hover?.i!==a?.i){hover=a;paintForecast()}});
+$('map').addEventListener('pointermove',e=>{if(area.coop||busy||e.pointerType==='touch'||s.end)return;const i=cell(e);let a=possible().find(v=>v.i===i)||null;if(hover?.i!==a?.i){hover=a;paintForecast()}});
 $('map').addEventListener('pointerleave',()=>{if(!busy&&hover){hover=null;paintForecast()}});
 $('map').onclick=e=>{
- if(busy||s.end)return;let i=cell(e),a=possible().find(v=>v.i===i);if(a)return act(a);
+ if(busy||s.end)return;let i=cell(e);if(area.coop)return teamClick(i);let a=possible().find(v=>v.i===i);if(a)return act(a);
  hover=advice=null;
  if(area.echo&&(msg=echoCell(i)))return draw();
  msg=aim?['Цель вне зоны броска','Нажмите на оранжевую клетку рядом с дроном.']:
@@ -158,12 +160,13 @@ $('next').onclick=()=>{
 };
 $('warm').onclick=()=>recommend(false,true);$('hint').onclick=()=>recommend(false);$('logHint').onclick=()=>recommend(true);
 $('reset').onclick=$('retry').onclick=restart;$('undo').onclick=$('rewind').onclick=undo;$('lure').onclick=toggle;
-$('wait').onclick=()=>!$('wait').disabled&&act({type:'wait',i:s.p});
+$('wait').onclick=()=>!area.coop&&!$('wait').disabled&&act({type:'wait',i:s.p});
 $('backtrack').onclick=()=>returnTo(level-1);
 $('help').onclick=()=>$('rules').showModal();
 document.addEventListener('keydown',e=>{
  if(busy){if(e.code.startsWith('Arrow'))e.preventDefault();return}
  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||document.querySelector('dialog[open]'))return;
+ if(playing&&area.coop&&!s.end&&teamKey(e))return;
  if(e.target?.tagName==='SELECT')return;
  if(e.code==='Escape'&&!aim)return showHome();
  if(!playing)return;
