@@ -16,6 +16,19 @@
 <pattern id="grate" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7" stroke="#061420" stroke-width="5"/><path d="M0 3H7" stroke="#577489"/></pattern>
 <pattern id="tiles" width="80" height="80" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="78" height="78" rx="4" fill="url(#floor)" stroke="#49657a" stroke-width="1"/><path d="M5 76V5H75" fill="none" stroke="#7ab5d1" opacity=".14"/><path d="M13 78H69M78 14V68" stroke="#051621" stroke-width="2"/><path d="M9 10h3m56 0h3M9 70h3m56 0h3" stroke="#0a1a2a" stroke-width="3"/><path d="M32 2h16M2 32v16" stroke="#8abbd4" opacity=".35" stroke-width="2"/></pattern>
 <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="cryoGlass" x2=".8" y2="1"><stop stop-color="#b3f4ff"/><stop offset=".18" stop-color="#49809c"/><stop offset=".55" stop-color="#123751"/><stop offset="1" stop-color="#5998b1"/></linearGradient>
+<g id="cryo">
+ <rect x="2" y="2" width="76" height="76" rx="8" fill="#081827" stroke="#516c82" stroke-width="2"/>
+ <path d="M9 10V70M71 10V70" stroke="url(#steel)" stroke-width="6"/>
+ <path d="M7 17H73M7 60H73" stroke="#132839" stroke-width="6"/>
+ <rect x="16" y="5" width="48" height="70" rx="17" fill="url(#steel)" stroke="#92b4c6"/>
+ <rect x="21" y="10" width="38" height="47" rx="13" fill="url(#cryoGlass)" stroke="#142537" stroke-width="3"/>
+ <ellipse cx="40" cy="27" rx="8" ry="10" fill="#122d42"/>
+ <path d="M25 51Q24 38 40 38T55 51Q40 59 25 51" fill="#143248"/>
+ <path d="M22 34L43 12H54L22 45M51 53L58 43V49Z" fill="#d2f6ff" opacity=".21"/>
+ <rect x="24" y="55" width="32" height="17" rx="5" fill="#0c2536"/>
+ <path d="M11 28V46M69 28V46" stroke="#87e6f5" stroke-width="2" class="pulse"/>
+</g>
 <g id="crate">
 <rect x="2" y="5" width="76" height="74" rx="9" fill="#06101b"/><rect x="4" y="2" width="72" height="69" rx="7" stroke="#7f9cb2" stroke-width="2" fill="url(#steel)"/>
 <path d="M13 18 20 11H60L67 18V54L60 61H20L13 54Z" fill="#243949" stroke="#9eb3bd" stroke-width="2"/><path d="M16 14 64 58M64 14 16 58" stroke="#102333" stroke-width="12"/><path d="M16 14 64 58M64 14 16 58" stroke="url(#steel)" stroke-width="8"/>
@@ -72,7 +85,7 @@
 </div>
 <div class="legend"><span><i class="dot" style="--c:#73ebff"></i>Вы</span><span><i class="dot" id="droneKey"></i><b id="model">Дрон</b></span><span><i class="dot" style="--c:#ff9238"></i>Ваш след</span><span id="liftKey" hidden><svg viewBox="0 0 80 80"><use href="#lift"/></svg>Лифт</span><span id="hazard" hidden>Луч — стоп <i>··· проход</i></span><span id="coldKey" hidden>❄ Поток</span><span><i class="dot" style="--c:#ffd675"></i><b id="goalKey">Шлюз</b></span></div></div>
 <aside>
-<div class="intro"><div class="row"><div class="kicker" id="subtitle"></div><div class="mono" id="turn"></div></div>
+<div class="intro"><div class="row"><button class="kicker" id="subtitle"></button><div class="mono" id="turn"></div></div>
 <h1 id="area">Крио-4</h1><p id="goal" class="goal">Дойдите до <b class="gold">жёлтого шлюза</b>, пока не кончилось тепло. Не дайте дрону себя поймать.</p></div>
 <div class="meter"><div class="row"><span>Тепло костюма</span><span id="record"></span><strong id="heat"></strong></div><div class="bar" id="bar"></div><div class="cost" id="fees"></div><div id="target"></div></div>
 <div id="gear"><span id="supply"></span><span id="logNum"></span><span id="access"></span></div><button hidden id="backtrack"></button><section class="tip" aria-live="polite"><strong id="title"></strong><p id="info"></p><div class="row"><button id="hint">К выходу</button><button id="warm">С запасом</button><button id="logHint">За записью</button></div></section>
@@ -81,7 +94,7 @@
 <div class="keys">Шаг • мышь или &nbsp;<kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></div>
 </aside></div></div></main>
 <dialog id="rules"><button class="x" data-close aria-label="Закрыть">×</button><div class="kicker">Памятка техника</div><h2>Как играть</h2>
-<p>В обучении и испытаниях у каждого уровня свой запас тепла. В кампании пройдите 20 отсеков и доставьте топливо в реактор. Белая риска на шкале показывает, сколько тепла нужно сохранить после шага в шлюз. При нехватке тепла можно сразу отменить ход или переиграть отсек.</p>
+<p>В обучении и испытаниях у каждого уровня свой запас тепла. В кампании пройдите 20 отсеков и передайте реактору тепло костюма. Нажмите на название главы над названием отсека, чтобы перечитать сводку. Белая риска на шкале показывает, сколько тепла нужно сохранить после шага в шлюз. При нехватке тепла можно сразу отменить ход или переиграть отсек.</p>
 <p>Для финала со всеми записями ориентируйтесь на второй порог, если он указан. Запас переходит между отсеками без изменений. Музыка и эффекты включаются после первого действия. Вверху можно выбрать «Орбиту» или «Сияние» и отдельно отключить музыку и эффекты.</p>
 <p><b>Ходите на одну клетку</b> по горизонтали или вертикали мышью, касанием или стрелками. Шаг и ожидание стоят 10%. Красная рамка предупреждает о гибели.</p>
 <p><b>За вами летит дрон.</b> Красная стрелка показывает его ответ на ожидание. Наведите курсор на клетку, чтобы увидеть его ответ на ваш ход. Дрон летит к приманке, затем ищет вас по соседству, затем идёт по свежим следам. Даже самый бледный след ещё заметен дрону. Он исчезнет только после хода дрона. Следопыт чувствует след за две клетки.</p>
@@ -91,6 +104,7 @@
 <p><b>Тепло переходит целиком.</b> В шлюзе нет подзарядки. Если замёрзнете, можно повторить отсек с тем же запасом на входе. В «Маршруте» можно вернуться к любому пройденному отсеку.</p>
 <p>Стрелки или WASD — ход или направление броска. B — приманка, H — подсказка, Z — отмена, R — повтор отсека. Esc — отмена прицеливания или возврат в главное меню.</p>
 <button data-close>Вернуться к игре</button></dialog>
+{{transmission}}
 {{adminPanel}}
 <dialog id="route"><button data-close class="x" aria-label="Закрыть">×</button><div class="kicker">Операция «Маяк»</div><h2>Маршрут</h2>
 <p id="summary"></p><div id="chapters"></div><p id="saveStatus"></p><button id="fresh">Начать новую кампанию</button></dialog>

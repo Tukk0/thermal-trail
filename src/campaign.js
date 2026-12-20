@@ -27,6 +27,8 @@ function menu(){
  $('subtitle').textContent=pad(level+1)+' / '+acts[act];
  }
  if(practice)$('subtitle').textContent='Тест · '+$('subtitle').textContent;
+ $('subtitle').disabled=!story();
+ $('subtitle').title=story()?'Перечитать сводку главы':'';
  $('area').textContent=area.name;
  document.title=area.name+' · Тепловой след';
  $('goal').innerHTML=area.goal.replace('жёлтого шлюза','<b class="gold">жёлтого шлюза</b>').replace('в реактор','в <b class="gold">реактор</b>');
@@ -34,7 +36,7 @@ function menu(){
  $('droneKey').className='dot '+(area.kind||'');
  $('coldKey').hidden=!map.includes('~');$('liftKey').hidden=!portal.length;
  $('goalKey').textContent=final()?'Реактор':'Шлюз';
- $('fees').textContent='Шаг −10%  ·  Приманка −30%'+(map.includes('~')?'  ·  Поток −20%':'  ·  В шлюзе +0%');
+ $('fees').textContent='Шаг −10%  ·  '+(area.noLure?'Приманка недоступна':'Приманка −30%')+(map.includes('~')?'  ·  Поток −20%':'  ·  В шлюзе +0%');
  $('hazard').hidden=!/[xX]/.test(map);
  $('target').textContent=final()?'Реактор · нужно 10%':'После выхода нужно '+needs[level+1]+'%'+(storyNeeds[level+1]>needs[level+1]?'   ·   Все записи '+storyNeeds[level+1]+'%':'');
  if(!story()){
@@ -49,7 +51,7 @@ function record(){
 }
 function snapshot(){return {heat:s.heat,turn:s.turn,log:s.log,cans:countCans(s)}}
 function enter(n){
- configure(n);startHeat=historyRun.at(-1)?.heat??100;restart()
+ configure(n);startHeat=historyRun.at(-1)?.heat??100;restart();chapterStart()
 }
 function routeMenu(){if(busy)return;
  if(practice)return openAdmin();
@@ -101,8 +103,27 @@ const ring=(r,c)=>'<circle cx="40" cy="40" r="'+r+'" fill="none" stroke="'+c+'" 
 const iconArrow=(color,dy)=>'<path d="M27 '+dy+'l13 -12 13 12" fill="none" stroke="'+color+'" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
 const arrow=(from,to)=>from===to?'':at(from,turn(to-from,'<path d="M40 11V-10" stroke="#381031" stroke-width="10"/><path d="M40 12V-10" stroke="#ff5369" stroke-width="5"/><path d="M27 -4 40 -20 53 -4Z" fill="#ff5369" stroke="#ffb5a7" stroke-width="1.5" filter="url(#glow)"/>'));
 const vents=[0,5,15,17,26,38,47,56,60,63];
+// These windows replace blocked tiles only. Numbers match the crew manifest.
+const pods={0:[3,11,19],1:[29,30,31],2:[5,6,29],3:[26,28,43],17:[2,7,9,13,16,19,20,23,34,37,40,47]};
+const isPod=i=>story()&&area.id!=='old-fork'&&pods[level]?.includes(i);
+const bulkheads=()=>mode==='training'||area.id==='fork';
+function bulkhead(i){
+ // A continuous rim outlines corridors, leaving the surrounding machinery dim.
+ const open=j=>j>=0&&j<64&&dist(i,j)===1&&(map[j]!=='#'||isPod(j));
+ const edges=(open(i-8)?'M0 3H80':'')+(open(i+1)?'M77 0V80':'')+
+             (open(i+8)?'M0 77H80':'')+(open(i-1)?'M3 0V80':'');
+ const detail=i%7===0?'<rect x="14" y="20" width="52" height="40" rx="5" fill="url(#grate)" opacity=".55"/>':
+  '<path d="M12 12h5m45 56h5" stroke="#30455b" stroke-width="3"/>';
+ return '<rect width="80" height="80" fill="#081120"/><rect x="1" y="1" width="78" height="78" rx="4" fill="#101d2d" stroke="#1b2c3d"/>'+detail+
+  (edges?'<path d="'+edges+'" stroke="#2b485d" stroke-width="6"/><path d="'+edges+'" stroke="#6b9db7" stroke-width="2" stroke-dasharray="14 2"/>':'')
+}
+function obstacle(i){
+ if(!isPod(i))return bulkheads()?bulkhead(i):use('crate')+use('edging');
+ const n=level===17?pods[level].indexOf(i)+1:[1,2,3,4,5,6,8,9,10,7,11,12][level*3+pods[level].indexOf(i)];
+ return use('cryo')+'<text x="40" y="68" text-anchor="middle" fill="'+(n===7?'#ffc884':'#c3edf7')+'" font-family="monospace" font-size="14" font-weight="bold">'+pad(n)+'</text>'
+}
 function station(){
-$('station').innerHTML='<rect width="640" height="640" fill="url(#tiles)"/>'+cells.map(i=>at(i,map[i]==='#'?use('crate')+use('edging'):map[i]==='~'?use('ice'):vents.includes(i)?'<rect x="15" y="21" width="50" height="38" rx="4" fill="url(#grate)" stroke="#486878" stroke-width="2" opacity=".8"/>':i%7===1?'<path d="M13 57l9 9h26M64 34V15H47" fill="none" stroke="#a2cde1" opacity=".17" stroke-width="2"/>':'')).join('')+'<rect width="640" height="640" fill="url(#vignette)"/>'+at(exit,use('exitLight'))+at(exit,use(final()?'core':'gate'));
+$('station').innerHTML='<rect width="640" height="640" fill="url(#tiles)"/>'+cells.map(i=>at(i,map[i]==='#'?obstacle(i):map[i]==='~'?use('ice'):vents.includes(i)?'<rect x="15" y="21" width="50" height="38" rx="4" fill="url(#grate)" stroke="#486878" stroke-width="2" opacity=".8"/>':i%7===1?'<path d="M13 57l9 9h26M64 34V15H47" fill="none" stroke="#a2cde1" opacity=".17" stroke-width="2"/>':'')).join('')+'<rect width="640" height="640" fill="url(#vignette)"/>'+at(exit,use('exitLight'))+at(exit,use(final()?'core':'gate'));
 }
 const directions={1:'вправо','-1':'влево',8:'вниз','-8':'вверх'};
 const same=(a,b)=>a&&b&&a.type===b.type&&a.i===b.i;
@@ -146,6 +167,8 @@ function tip(){
  if(laser(s.p,s.turn+1))return ['Уходите с луча','Лазер включится на этом ходу. Сойдите с клетки. Ожидание или бросок приманки приведут к поражению.'];
  if(aim)return ['Куда бросить приманку?','Выберите оранжевую клетку рядом с дроном. Приманка удержит его там на три хода.'];
  if(startHeat<needs[level])return ['Не хватает тепла на маршрут','Вернитесь в предыдущий отсек через «Маршрут» и вынесите не меньше '+needs[level]+'%.'];
+ if(area.id==='fork'&&s.p===35&&s.d===19)return ['Вы в двух шагах от поста','Сверните в сторону. На следующем ходу следопыт заметит отпечаток, который вы здесь оставите.'];
+ if(area.id==='fork'&&s.d===27&&s.reason==='scent')return ['Он покинул пост','Теперь обойдите его сбоку. Не стойте на месте, пока он идёт по следу.'];
  if(!s.turn)return area.intro;
  if(s.gain)return ['Канистра  +'+s.gain+'%',s.heat===100?'Костюм полностью заряжен. Излишки тепла сгорают. Следующую канистру лучше взять позже.':'Тепло поступило в костюм. Следующий отсек вы начнёте с тем запасом, который донесёте до шлюза.'];
  if(s.heat===10)return ['Последний шаг','Нужно сразу попасть на канистру. Если её нет рядом, вернитесь на ход или повторите отсек.'];
@@ -154,7 +177,7 @@ function tip(){
  if(s.last.type==='walk'&&map[s.p]==='O')return ['Лифт прибыл','След исчез. Чтобы вернуться, сойдите с платформы и снова шагните на неё.'];
  if(s.last.type==='walk'&&map[s.p]==='~')return ['След исчез','Вы потратили 20% тепла. Дрон больше не видит ваш предыдущий маршрут.'];
  if(s.bait)return ['Дрон отвлёкся',s.bait.life===3?'Ещё два хода можно идти мимо него.':s.bait.life===2?'До конца действия остался один ход.':'На следующем ходу дрон снова начнёт поиск.'];
- if(!level&&s.turn===1&&s.p===50)return ['Теперь вправо','Шагните на канистру. Запас ограничен 100%. Шлюз перенесёт остаток в следующий отсек без подзарядки.'];
+ if(!level&&s.turn===1&&s.p===50)return ['Дрон пошёл по следу','Он занял вашу прошлую клетку. Шагните вправо на канистру, пока он не догнал вас.'];
  if(!s.access)return ['Нужна карта доступа','Ищите синюю карту с ключом. До неё выход заблокирован.'];
  if(dist(s.p,exit)===1&&s.heat-10<needs[level+1])return ['На выходе будет мало тепла','Найдите канистру или повторите отсек. Выход стоит 10%, после него нужно оставить '+needs[level+1]+'%.'];
  if(dist(s.p,exit)===1)return [final()?'Реактор рядом':'Шлюз рядом',s.log?'Проверьте ход дрона и шагните на жёлтую клетку.':'Можно завершить отсек сейчас или вернуться за розовой кассетой.'];

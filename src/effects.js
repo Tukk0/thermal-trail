@@ -50,6 +50,7 @@ async function animateTurn(before,next,a){
  $('heat').textContent=next.heat+'%';meter(next.heat);
  await pause(short?70:84);
  if(before.d>=0){
+  if(next.reason==='scent'&&before.reason!=='scent'&&before.reason!=='track')audio.play('trailLock',X(before.d));
   const route=area.rush&&next.turn%2===0&&next.mid!==next.p?[next.mid,next.d]:[next.d];
   let from=before.d;
   for(const [index,to] of route.entries()){
@@ -68,6 +69,7 @@ async function animateTurn(before,next,a){
   burst(next.p,next.end==='win'?'#ffde87':'#ff747e');
   await pause(short?10:160);
  }else if(next.heat<=20&&before.heat>20)audio.play('warn');
+ else if(next.heat===30&&before.heat>30)audio.play('breath');
 }
 function meter(h){
  if(!$('bar').children.length)$('bar').innerHTML='<i></i>'.repeat(10);

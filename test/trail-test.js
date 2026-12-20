@@ -33,3 +33,35 @@ assert.equal(wait({...before,p:35}).d,35);
 assert.equal(wait({...before,bait:{i:28,life:2}}).d,28);
 assert.equal(wait({...before,trail:[]}).reason,'patrol');
 console.log('OK',total);
+// The tutorial and first chapter finale must both require a real thermal trail.
+for(const [pack,n] of [[lessons,3],[levels,3]]){
+ configure(n,pack);
+ assert.ok(area.noLure);
+ const start=initial(),path=solve(start);
+ assert.ok(path);
+ let state=start,noticed=false;
+ for(const a of path){
+  state=step(state,a);
+  if(state.reason==='scent')noticed=true;
+ }
+ assert.equal(state.end,'win');
+ assert.ok(noticed);
+ const normalDrone=drone;
+ try{
+  drone=actor=>normalDrone({...actor,trail:[]});
+  assert.equal(solve(start),null,area.name);
+ }finally{drone=normalDrone}
+}
+// Both corridors go around the tracker. They take different amounts of heat.
+configure(3);
+for(const path of [[50,42,34,35,36,37,29,21,20,19,11,3],[52,44,36,35,34,33,25,17,18,19,11,3]]){
+ let state=initial();
+ for(const i of path){
+  const action=options(state).find(a=>a.type==='walk'&&a.i===i);
+  assert.ok(action);
+  state=step(state,action);
+ }
+ assert.equal(state.end,'win');
+ assert.ok(state.heat>=20)
+}
+console.log('Trail required in both rooms, left and right routes OK');

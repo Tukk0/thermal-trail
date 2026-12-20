@@ -31,7 +31,7 @@ const thresholds = runCore('(' + calculateThresholds.toString() + ')()');
 const reserves = 'const ' + Object.entries(thresholds)
   .map(([k, v]) => k + '=' + JSON.stringify(v)).join(',') + ';\n';
 const admin = process.argv.includes('--admin');
-const script = core + reserves + ['sessions.js', 'campaign.js', 'music.js', 'sound.js', 'effects.js', 'lobby.js', 'play.js'].map(read).join('') + (admin ? read('admin.js') : '');
+const script = core + reserves + ['sessions.js', 'campaign.js', 'music.js', 'sound.js', 'effects.js', 'transmissions.js', 'lobby.js', 'play.js'].map(read).join('') + (admin ? read('admin.js') : '');
 new vm.Script(script);
 const mark = read('mark.svg').trim();
 const logo = read('logo.svg.in').replace('{{mark}}', () => mark.replace('<svg ', '<svg width="100" height="100" '));
@@ -42,8 +42,9 @@ const tracks = ['orbit', 'aurora'].map((name, i) => {
 const filename = admin ? 'thermal-trail-admin.html' : 'thermal-trail.html';
 const html = read('shell.html')
   .replace('{{adminButton}}', admin ? '<button id="adminBtn" class="ghost">Админка</button>' : '')
+  .replace('{{transmission}}', () => read('transmission.html'))
   .replace('{{adminPanel}}', () => admin ? read('admin.html') : '')
-  .replace('{{style}}', () => read('game.css') + read('lobby.css') + (admin ? read('admin.css') : ''))
+  .replace('{{style}}', () => read('game.css') + read('lobby.css') + read('transmission.css') + (admin ? read('admin.css') : ''))
   .replace('{{cover}}', () => 'data:image/webp;base64,' + fs.readFileSync('src/station.webp').toString('base64'))
   .replace('{{lobby}}', () => read('lobby.html'))
   .replace('{{logo}}', () => logo)

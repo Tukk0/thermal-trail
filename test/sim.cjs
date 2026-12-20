@@ -64,9 +64,28 @@ async function testAdmin(){
   assert.ok(!practice);assert.equal(level,0);assert.equal(s.turn,1);
  `);
  assert.deepEqual(saves,checkpoint);
- console.log('Admin: all 28 levels, heat presets, carry, finale, return and save isolation OK');
+ console.log('Admin: all 29 levels, heat presets, carry, finale, return and save isolation OK');
+}
+async function testOldSave(){
+ const key='thermal-trail-mayak-2';
+ // Checkpoints created by the original fourth room, including a save before moving.
+ for(const turn of [0,1]){
+  const state={p:50+turn,d:28,turn,heat:100-turn*10,trail:turn?[{i:50,dir:1,life:3}]:[],
+   bait:null,used:false,end:'',reason:turn?'patrol':undefined,last:turn?{type:'walk',i:51}:null,
+   taken:0,log:false,access:true};
+  saves.set(key,JSON.stringify({run:Array(3).fill({heat:100,turn:5,cans:1,log:true}),state}));
+  let run=boot();
+  run('openRoom("campaign");assert.equal(area.id,"old-fork");assert.equal(level,3);assert.equal(home,50);assert.equal(s.p,50+'+turn+')');
+  run=boot();
+  run('openRoom("campaign");assert.equal(area.id,"old-fork");assert.equal(s.d,28)');
+  await finish(run);
+  run('$("next").onclick();assert.equal(level,4);returnTo(3);$("yes").onclick();assert.equal(area.id,"fork");assert.equal(s.p,51)');
+ }
+ saves.clear();
+ console.log('Legacy checkpoints at turn 0 and mid-room OK');
 }
 async function test(){
+ await testOldSave();
  assert.equal(ids.has('adminBtn'),admin);
  if(admin)await testAdmin();
  // Muting music stays independent of the selected theme and the effects switch.
@@ -81,21 +100,31 @@ async function test(){
   saves.clear();let run=boot();
   run('openRoom("campaign")');
   for(let i=0;i<20;i++){
+   run(`
+    assert.equal(!!$('transmission').open,level%4===0);
+    if(level%4===0){
+     assert.equal($('signalTitle').textContent,transmissions[level/4][1]);
+     $('transmission').close();
+    }
+    for(const i of pods[level]||[])assert.equal(map[i],'#');
+   `);
    run('assert.equal(level,'+i+');assert.equal(s.heat,historyRun.at(-1)?.heat??100);assert.equal(s.turn,0);');
    await run('recommend('+variant+');act(advice);');
    const state=saves.get('thermal-trail-mayak-2');run=boot();run('openRoom("campaign")');
    assert.equal(state,saves.get('thermal-trail-mayak-2'));
+   run('assert.ok(!$("transmission").open);$("subtitle").onclick();assert.ok($("transmission").open);$("transmission").close()');
    run('undo();assert.deepEqual(s,initial(startHeat));restart();');
    await finish(run,variant);
    run=boot();run('openRoom("campaign");assert.equal(s.end,"win");$("next").onclick()')
   }
+  run('assert.ok($("transmission").open);assert.equal($("signalTitle").textContent,transmissions[countLogs()===20?6:5][1]);$("transmission").close();$("route").close()');
   run('assert.equal(s.end,"win");console.log($("outcome").textContent,totalTurns(),countLogs());assert.equal(countLogs()===20,'+(variant==='true')+');returnTo(4);$("yes").onclick();assert.equal(level,4);assert.equal(s.heat,historyRun[3].heat);assert.equal(s.turn,0);');
  }
  let run=boot();
  await run('openRoom("campaign"); recommend();act(advice)');
  const checkpoint=saves.get('thermal-trail-mayak-2');
  run('showHome();$("training").onclick()');
- for(let n=0;n<3;n++){
+ for(let n=0;n<4;n++){
   run('assert.equal(level,'+n+');assert.equal(mode,"training");assert.equal($("area").textContent,area.name)');
   await finish(run);run('$("next").onclick()')
  }

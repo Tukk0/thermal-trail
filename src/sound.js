@@ -58,6 +58,14 @@ const audio=(()=>{
   const t=ctx.currentTime,pan=(x-3.5)*.11;
   const tone=(f,d,v,to=0,offset=0,attack=.016)=>note(fx,t+offset,f,d,v,'sine',attack,to,pan);
   // A low boot contact, a short scuff and a separate floating motor.
+  if(id==='radio'){
+   air(fx,t,1650,490,.58,.085);
+   tone(194,.96,.058,182,0,.09);
+   tone(659,.48,.038,0,.07);
+   tone(494,.87,.036,0,.25)
+  }
+  if(id==='trailLock'){tone(292,.24,.051,196);tone(147,.42,.032,0,.086)}
+  if(id==='breath'){air(fx,t,520,960,.59,.083);air(fx,t+.45,890,380,.81,.068)}
   if(id==='step'){
    const f=98+Math.random()*12;
    air(fx,t,820,310,.19,.15);tone(f,.18,.132,f*.72);tone(f*1.52,.13,.046,f*1.1,.035)

@@ -1,3 +1,4 @@
+const trailGuide={44:45,45:46,46:38,38:30,30:29,29:28,28:20};
 function paint(){
  const actions=possible();
  let html=portal.map(i=>at(i,use('lift'))).join('');
@@ -9,7 +10,7 @@ function paint(){
  for(const u of s.trail)html+=at(u.i,'<g opacity="'+(.25+u.life*.23)+'"><rect x="3" y="3" width="74" height="74" rx="6" fill="#ee721c" opacity=".38"/>'+turn(u.dir,use('prints'))+'</g>');
  if(s.bait)html+=at(s.bait.i,tint('#ffa531',.5)+ring(34,'#ffc156'));
  if(!s.end)for(let a of actions){
-  const i=a.i,guided=same(a,advice)||(story()&&level===0&&!s.turn&&i===50&&!aim&&!advice),bad=['caught','cold','laser','timeout'].includes(previewTurn().results.get(a).end),color=bad?'#ff7b82':aim?'#ffad59':'#67edff';
+  const i=a.i,guided=same(a,advice)||(area.id==='trail'&&i===trailGuide[s.p]&&!advice)||(story()&&level===0&&!s.turn&&i===50&&!aim&&!advice),bad=['caught','cold','laser','timeout'].includes(previewTurn().results.get(a).end),color=bad?'#ff7b82':aim?'#ffad59':'#67edff';
   let square=tint(color,guided ? .32 : .12);
   if(map[i]==='~')square+='<rect x="7" y="7" width="66" height="66" fill="#103a5b" opacity=".45"/>';
   if(aim)square+=ring(24,color)+ring(31,color);
@@ -44,7 +45,7 @@ function paintForecast(){
  if(hover){
   const move=aim?'Бросок':'Шаг '+directions[hover.i-s.p];
   title=move+' · останется '+after.heat+'%';
-  info=after.end==='timeout'?'Лимит ходов будет исчерпан.':after.end==='laser'?'Здесь ударит лазер. Дождитесь пунктирной линии.':after.end==='cold'?'Тепло закончится. Вы замёрзнете.':after.end==='caught'?'Осторожно! Дрон поймает вас на этой клетке.':after.end==='win'?(final()?'Топливо попадёт в реактор.':after.heat<reserve()?'Для дальнейшего пути нужно '+reserve()+'%. Поищите канистру.':'Тепла достаточно для продолжения пути.'):after.gain?'Канистра добавит '+after.gain+'% после шага. Максимум — 100%.':after.log&&!s.log?'Вы заберёте запись экипажа.':after.access&&!s.access?(area.requireLog&&!s.log?'Вы заберёте карту. Для выхода нужна ещё кассета.':'Карта откроет замок на выходе.'):!aim&&map[hover.i]==='O'?'Перенос на вторую платформу. След исчезнет.':map[hover.i]==='~'?'Поток сотрёт след и заберёт 20% тепла.':s.d<0?'Путь свободен.':area.rush&&after.turn%2===0?'Ускорение дрона. На этом ходу вы в безопасности.':after.reason==='scent'?'Следопыт обнаружит след за две клетки и свернёт '+directions[dest-s.d]+'.':after.reason==='bait'?'Приманка удержит дрона на месте.':after.reason==='track'&&s.trail.some(u=>u.i===dest&&u.life===1)?'Дрон пойдёт на бледный след. Он исчезнет после хода дрона.':after.reason==='track'?'Дрон полетит '+directions[dest-s.d]+' по свежему следу. На этом ходу вы в безопасности.':dest===s.d?'Дрон останется на посту.':'Дрон продолжит патрулировать отсек.';
+  info=after.end==='timeout'?'Лимит ходов будет исчерпан.':after.end==='laser'?'Здесь ударит лазер. Дождитесь пунктирной линии.':after.end==='cold'?'Тепло закончится. Вы замёрзнете.':after.end==='caught'?'Осторожно! Дрон поймает вас на этой клетке.':after.end==='win'?(final()?'Реактор получит тепло костюма.':after.heat<reserve()?'Для дальнейшего пути нужно '+reserve()+'%. Поищите канистру.':'Тепла достаточно для продолжения пути.'):after.gain?'Канистра добавит '+after.gain+'% после шага. Максимум — 100%.':after.log&&!s.log?'Вы заберёте запись экипажа.':after.access&&!s.access?(area.requireLog&&!s.log?'Вы заберёте карту. Для выхода нужна ещё кассета.':'Карта откроет замок на выходе.'):!aim&&map[hover.i]==='O'?'Перенос на вторую платформу. След исчезнет.':map[hover.i]==='~'?'Поток сотрёт след и заберёт 20% тепла.':s.d<0?'Путь свободен.':area.rush&&after.turn%2===0?'Ускорение дрона. На этом ходу вы в безопасности.':after.reason==='scent'?'Следопыт обнаружит след за две клетки и свернёт '+directions[dest-s.d]+'.':after.reason==='bait'?'Приманка удержит дрона на месте.':after.reason==='track'&&s.trail.some(u=>u.i===dest&&u.life===1)?'Дрон пойдёт на бледный след. Он исчезнет после хода дрона.':after.reason==='track'?'Дрон полетит '+directions[dest-s.d]+' по свежему следу. На этом ходу вы в безопасности.':dest===s.d?'Дрон останется на посту.':'Дрон продолжит патрулировать отсек.';
  }
  $('title').textContent=title;$('info').textContent=info;
 }
@@ -69,13 +70,13 @@ function draw(){
  if(s.end&&!story())sideResult();
  else if(s.end){
  const win=s.end==='win',complete=win&&final(),rescue=countLogs()===levels.length;
- $('outcome').textContent=win?(complete?(rescue?'Экипаж спасён!':'Реактор запущен!'):'Шлюз открыт!'):s.end==='cold'?'Вы замёрзли':s.end==='laser'?'Лазер пробил костюм':'Дрон вас поймал';
+ $('outcome').textContent=win?(complete?(rescue?'Экипаж спасён!':'Реактор запущен!'):'Шлюз открыт!'):s.end==='cold'?'Костюм остыл':s.end==='laser'?'Лазер пробил костюм':'Дрон вас поймал';
  $('score').textContent=(practice?'Тест · ':complete?'Кампания · ':'')+'Ходов '+(complete?totalTurns():s.turn)+'   /   Тепло '+s.heat+'%';
  $('reason').textContent=win?(complete?(rescue?'Маяк передал координаты. Буксир принял всех двенадцать человек.':'Капсулы снова получают тепло. Для сигнала спасателям нужны все записи. Собрано '+countLogs()+' из 20.'):'В отсек «'+levels[level+1].name+'» вы войдёте с тем же запасом тепла — '+s.heat+'%.'):(s.end==='laser'?'Красные лучи опасны. Шагайте на пунктир и сразу уходите с этой клетки.':s.end==='cold'?'До выхода нужно донести хотя бы немного тепла. Попробуйте маршрут через зелёную канистру.':'Дрон занял вашу клетку. Попробуйте отвлечь его приманкой или изменить маршрут.');
  $('logLine').hidden=!win;
  $('logLine').textContent=complete?'Канистр собрано '+historyRun.reduce((a,r)=>a+r.cans,countCans(s))+'   ·   Записей '+countLogs()+'/20':s.log?area.log:'Запись осталась в отсеке. Можно пройти дальше без неё.';
  $('next').hidden=!win;
- $('next').textContent=final()?(practice?'Выбрать уровень':'Итоги и записи'):'Дальше · '+levels[level+1].name+' →';
+ $('next').textContent=final()?(practice?'Выбрать уровень':'Эпилог и итоги'):'Дальше · '+levels[level+1].name+' →';
  if(win&&!complete&&s.heat<needs[level+1]){
   $('outcome').textContent='Мало тепла для перехода';
   $('reason').textContent='На выходе осталось '+s.heat+'%. Для продолжения нужно '+needs[level+1]+'%. '+(canUndo?'Вернитесь на шаг или повторите отсек.':'Повторите отсек и попробуйте другой путь.');
@@ -125,12 +126,18 @@ $('map').onclick=e=>{
  /[Xx]/.test(map[i])?['Лазерный барьер',laser(i,s.turn+1)?'Сейчас луч ударит. Дождитесь бирюзового пунктира.':'Сейчас можно пройти. На следующем ходу обязательно покиньте клетку.']:
  map[i]==='~'?['Холодный поток','Стирает все следы. Вход стоит 20% тепла.']:
  map[i]==='O'?['Лифт',land(i)===s.d?'Площадка занята дроном.':'Шаг на кольца перенесёт вас на другую платформу.']:
+ map[i]==='#'&&isPod(i)?['Криокапсула','Здесь спит член экипажа. Обойдите капсулу.']:
+ map[i]==='#'&&bulkheads()?['Переборка','Идите по подсвеченным клеткам коридора.']:
  map[i]==='#'?['Здесь стоит ящик','Выберите свободную клетку по соседству с техником.']:['По одной клетке за ход','Нажимайте на стрелки рядом со скафандром или используйте клавиатуру.'];draw()
 };
 $('next').onclick=()=>{
  if(busy||!success())return;
  if(!story())return nextSide();
- if(final())return routeMenu();
+ if(final()){
+  routeMenu();
+  if(!practice)showTransmission(countLogs()===levels.length?6:5);
+  return
+ }
  historyRun.push(snapshot());enter(level+1)
 };
 $('warm').onclick=()=>recommend(false,true);$('hint').onclick=()=>recommend(false);$('logHint').onclick=()=>recommend(true);
