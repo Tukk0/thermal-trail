@@ -30,10 +30,14 @@ function calculateThresholds() {
 const thresholds = runCore('(' + calculateThresholds.toString() + ')()');
 const reserves = 'const ' + Object.entries(thresholds)
   .map(([k, v]) => k + '=' + JSON.stringify(v)).join(',') + ';\n';
-const script = core + reserves + ['sessions.js', 'campaign.js', 'sound.js', 'effects.js', 'lobby.js', 'play.js'].map(read).join('');
+const script = core + reserves + ['sessions.js', 'campaign.js', 'music.js', 'sound.js', 'effects.js', 'lobby.js', 'play.js'].map(read).join('');
 new vm.Script(script);
 const mark = read('mark.svg').trim();
 const logo = read('logo.svg.in').replace('{{mark}}', () => mark.replace('<svg ', '<svg width="100" height="100" '));
+const tracks = ['orbit', 'aurora'].map((name, i) => {
+  const data = fs.readFileSync('music/' + name + '.mp3').toString('base64');
+  return '<script type="audio/mpeg" id="track' + i + '">' + data + '</script>';
+}).join('\n');
 const html = read('shell.html')
   .replace('{{style}}', () => read('game.css') + read('lobby.css'))
   .replace('{{cover}}', () => 'data:image/webp;base64,' + fs.readFileSync('src/station.webp').toString('base64'))
@@ -41,13 +45,15 @@ const html = read('shell.html')
   .replace('{{logo}}', () => logo)
   .replace('{{mark}}', () => mark)
   .replace('{{stars}}', () => read('stars.svg'))
-  .replace('{{script}}', () => script);
+  .replace('{{script}}', () => script)
+  .replace('{{tracks}}', () => tracks);
 
 if (process.argv.includes('--test')) {
   assert.ok(html === fs.readFileSync('thermal-trail.html', 'utf8'), 'Rebuild thermal-trail.html first');
   const test = file => fs.readFileSync('test/' + file, 'utf8');
   runCore(reserves + test('audit.js'));
   runCore(test('trail-test.js'));
+  require('./test/player.cjs');
   require('./test/sim.cjs');
 } else {
   fs.writeFileSync('thermal-trail.html', html);

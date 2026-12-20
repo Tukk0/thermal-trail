@@ -1,12 +1,13 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync('thermal-trail.html','utf8'),script=html.split('<script>')[1].split('</script>')[0];
 const saves=new Map();
+const ids=new Set(Array.from(html.matchAll(/ id="([^"]+)"/g),m=>m[1]));
 function boot(){
  const elements={},document={
   body:{dataset:{},classList:{add(){},remove(){}}},
   querySelectorAll(){return []},
   getElementById(id){
-   assert.ok(html.includes('id="'+id+'"')||['walker','hunter','orb'].includes(id),id);
+   assert.ok(ids.has(id)||['walker','hunter','orb'].includes(id),id);
    return elements[id]??={style:{},lastChild:{},parentElement:{},setAttribute(){},
     children:Array(2).fill({setAttribute(){},classList:{toggle(){}}}),
     classList:{toggle(){},remove(){},add(){}},addEventListener(){},showModal(){this.open=true},close(){this.open=false}}
