@@ -30,7 +30,8 @@ function calculateThresholds() {
 const thresholds = runCore('(' + calculateThresholds.toString() + ')()');
 const reserves = 'const ' + Object.entries(thresholds)
   .map(([k, v]) => k + '=' + JSON.stringify(v)).join(',') + ';\n';
-const script = core + reserves + ['sessions.js', 'campaign.js', 'music.js', 'sound.js', 'effects.js', 'lobby.js', 'play.js'].map(read).join('');
+const admin = process.argv.includes('--admin');
+const script = core + reserves + ['sessions.js', 'campaign.js', 'music.js', 'sound.js', 'effects.js', 'lobby.js', 'play.js'].map(read).join('') + (admin ? read('admin.js') : '');
 new vm.Script(script);
 const mark = read('mark.svg').trim();
 const logo = read('logo.svg.in').replace('{{mark}}', () => mark.replace('<svg ', '<svg width="100" height="100" '));
@@ -38,8 +39,11 @@ const tracks = ['orbit', 'aurora'].map((name, i) => {
   const data = fs.readFileSync('music/' + name + '.mp3').toString('base64');
   return '<script type="audio/mpeg" id="track' + i + '">' + data + '</script>';
 }).join('\n');
+const filename = admin ? 'thermal-trail-admin.html' : 'thermal-trail.html';
 const html = read('shell.html')
-  .replace('{{style}}', () => read('game.css') + read('lobby.css'))
+  .replace('{{adminButton}}', admin ? '<button id="adminBtn" class="ghost">Админка</button>' : '')
+  .replace('{{adminPanel}}', () => admin ? read('admin.html') : '')
+  .replace('{{style}}', () => read('game.css') + read('lobby.css') + (admin ? read('admin.css') : ''))
   .replace('{{cover}}', () => 'data:image/webp;base64,' + fs.readFileSync('src/station.webp').toString('base64'))
   .replace('{{lobby}}', () => read('lobby.html'))
   .replace('{{logo}}', () => logo)
@@ -49,12 +53,12 @@ const html = read('shell.html')
   .replace('{{tracks}}', () => tracks);
 
 if (process.argv.includes('--test')) {
-  assert.ok(html === fs.readFileSync('thermal-trail.html', 'utf8'), 'Rebuild thermal-trail.html first');
+  assert.ok(html === fs.readFileSync(filename, 'utf8'), 'Rebuild the selected game first');
   const test = file => fs.readFileSync('test/' + file, 'utf8');
   runCore(reserves + test('audit.js'));
   runCore(test('trail-test.js'));
   require('./test/player.cjs');
   require('./test/sim.cjs');
 } else {
-  fs.writeFileSync('thermal-trail.html', html);
+  fs.writeFileSync(filename, html);
 }

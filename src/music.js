@@ -4,14 +4,18 @@ const loopSeconds=120;
 // Reward chimes borrow their notes from the sounding harmony. One symbol
 // per four beats, in the same order as the phrases in music/*.py.
 const harmony=[
- 'DBFCDBAC'+'DBFCDBAC'+'BCDABGUV'+'GBDCGBEA'+'BCDABGUV'+'DBFCDBAC',
- 'FEDBGIBC'+'DBFEGDBV'+'DCBIGBSC'+'FEDABGSC'
+ 'ccagcfav'+'ccagcfav'+'facgbasv'+'afcgbfsv'+'facgbasv'+'ccagcfav',
+ 'EECAECBS'+'ECGBACSV'+'CDEBACEV'+'EECAECBS'
 ];
 const voicings={
- D:[62,65,69,72,76,81],B:[58,65,69,74,77,81],F:[60,65,69,72,76,81],
- C:[60,64,67,72,74,79],A:[57,64,67,72,76,81],G:[58,62,67,70,74,79],
- E:[60,64,67,72,76,79],S:[60,65,67,72,74,79],V:[57,64,67,73,76,81],
- I:[57,65,69,72,77,81],U:[57,64,67,69,74,76]
+ // Orbit in C minor
+ c:[60,63,67,70,74,79],a:[56,63,67,72,75,79],f:[60,65,68,72,75,79],
+ g:[58,62,65,70,74,79],b:[58,65,70,72,77,82],v:[59,62,67,71,74,77],
+ s:[60,65,67,72,74,79],
+ // Aurora in E minor
+ E:[59,64,67,71,76,78],C:[60,64,67,71,76,79],A:[57,64,69,71,76,81],
+ B:[59,62,66,69,74,78],D:[57,62,66,69,74,76],G:[59,62,67,71,74,79],
+ S:[59,64,66,69,76,78],V:[59,63,66,71,75,78]
 };
 // MP3 frames need not decode identically on the two sides of the seam.
 // Blend into the pre-roll so the loop continues at adjacent sample frames.

@@ -3,7 +3,7 @@ const pad=n=>String(n).padStart(2,'0');
 const collections={campaign:levels,training:lessons,special:challenges};
 const campaignKey='thermal-trail-mayak-2';
 const memory=new Map();
-let mode='campaign',playing=false,savedOK=true;
+let mode='campaign',playing=false,practice=false,savedOK=true;
 let historyRun=[],startHeat=100,s=initial(),prev=null,canUndo=true,aim=false,advice=null,msg=null,hover=null,records={};
 const story=()=>mode==='campaign';
 const final=()=>story()&&level===levels.length-1;
@@ -19,21 +19,24 @@ function readSave(kind,n=0){
  return memory.get(k)
 }
 function persist(){
- if(!playing)return;
+ if(!playing||practice)return;
  const k=slot(mode,level);
  const data={state:s,prev,undo:canUndo,records:{...records},run:historyRun.slice()};
  memory.set(k,data);
  try{localStorage.setItem(k,JSON.stringify(data));savedOK=true}catch{savedOK=false}
 }
-function openRoom(kind,n=0){
+function openRoom(kind,n=0,test=false,heat=100){
  if(busy)return;
  const pack=collections[kind];
  if(!pack?.[n])return;
- const data=readSave(kind,n);
+ practice=test;
+ if(practice)document.body.dataset.test='';
+ else delete document.body.dataset.test;
+ const data=practice?null:readSave(kind,n);
  mode=kind;
  historyRun=story()&&Array.isArray(data?.run)&&levels[data.run.length]?data.run.slice():[];
- configure(story()?historyRun.length:n,pack);
- startHeat=story()?historyRun.at(-1)?.heat??100:area.heat;
+ configure(story()&&!practice?historyRun.length:n,pack);
+ startHeat=story()?historyRun.at(-1)?.heat??heat:area.heat;
  records={...data?.records};
  const resume=data?.state&&(story()||!data.state.end)&&data.state.heat>=0&&data.state.p>=0&&data.state.p<64;
  s=resume?data.state:initial(startHeat);
@@ -50,11 +53,11 @@ function sideRecord(kind,n){
  return readSave(kind,n)?.records?.[n]
 }
 function selectSide(n){
- if(!story()&&n!==level)openRoom(mode,n)
+ if(!story()&&n!==level)openRoom(mode,n,practice)
 }
 function nextSide(){
  const pack=collections[mode];
- if(level+1<pack.length)openRoom(mode,level+1);
+ if(level+1<pack.length)openRoom(mode,level+1,practice);
  else showHome(mode==='special'?'special':'home')
 }
 function sideTip(){
@@ -80,7 +83,7 @@ function sideResult(){
  const win=success(),last=level===collections[mode].length-1,training=mode==='training';
  const reasons={timeout:['Время вышло','Пройдите барьеры за '+area.limit+' ходов.'],caught:['Дрон вас поймал','Сверьтесь с красными стрелками перед ходом.'],laser:['Лазер пробил костюм','Пересекайте барьер, когда виден бирюзовый пунктир.'],cold:['Вы замёрзли','Не расходуйте последнее тепло до выхода.'],win:['Недостаточно тепла','У шлюза нужно оставить '+reserve()+'%.']};
  $('outcome').textContent=win?(training?(last?'Обучение завершено':'Урок пройден'):'Испытание пройдено'):reasons[s.end][0];
- $('reason').textContent=win?(training?['Вы научились двигаться. Теперь попробуйте пополнить запас тепла.','Вы пополнили запас тепла и добрались до шлюза. Дальше вас ждёт часовой.','Движение, тепло и приманка освоены. Можно отправляться в кампанию.'][level]:'Лучший результат в этом испытании — '+records[level].heat+'% тепла за '+records[level].turn+' '+turns(records[level].turn)+'.'):reasons[s.end][1];
+ $('reason').textContent=win?(training?['Вы научились двигаться. Теперь попробуйте пополнить запас тепла.','Вы пополнили запас тепла и добрались до шлюза. Дальше вас ждёт часовой.','Движение, тепло и приманка освоены. Можно отправляться в кампанию.'][level]:practice?'Тестовый запуск завершён. Рекорды не изменились.':'Лучший результат в этом испытании — '+records[level].heat+'% тепла за '+records[level].turn+' '+turns(records[level].turn)+'.'):reasons[s.end][1];
  $('score').textContent='Ходов '+s.turn+'   /   Тепло '+s.heat+'%';
  $('logLine').hidden=true;
  $('next').hidden=!win;

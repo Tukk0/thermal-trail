@@ -4,7 +4,7 @@ const totalTurns=()=>historyRun.reduce((sum,r)=>sum+r.turn,s.turn);
 const icon=id=>'<svg aria-hidden="true" viewBox="0 0 80 80"><use href="#'+id+'"/></svg>';
 function menu(){
  const won=success(),act=story()?Math.floor(level/4):area.chapter||0;
- $('routeBtn').hidden=mode==='training';
+ $('routeBtn').hidden=practice||mode==='training';
  $('routeBtn').lastChild.textContent=story()?'Маршрут':'Испытания';
  $('droneKey').parentElement.hidden=s.d<0;
  $('lure').hidden=s.d<0||!!area.noLure;
@@ -17,14 +17,16 @@ function menu(){
  $('floor').children[0].setAttribute('stop-color',colors[0]);$('floor').children[1].setAttribute('stop-color',colors[1]);
  if(!story()){
   const pack=collections[mode],name=mode==='training'?'Обучение':'Испытания';
-  $('levels').innerHTML=pack.map((a,i)=>'<button data-level="'+i+'" title="'+a.name+'" '+(i===level?'aria-current="step"':'')+' class="'+(sideRecord(mode,i)||i===level&&won?'done':'')+'"><b>'+pad(i+1)+'</b><span>'+a.name+'</span></button>').join('');
+  $('levels').innerHTML=pack.map((a,i)=>'<button data-level="'+i+'" title="'+a.name+'" '+(i===level?'aria-current="step"':'')+' class="'+(!practice&&sideRecord(mode,i)||i===level&&won?'done':'')+'"><b>'+pad(i+1)+'</b><span>'+a.name+'</span></button>').join('');
   $('count').textContent=name+' / '+(level+1)+' из '+pack.length;
   $('subtitle').textContent=pad(level+1)+' / '+area.label;
  }else{
- $('levels').innerHTML=levels.map((a,i)=>'<button data-level="'+i+'" title="'+pad(i+1)+' · '+a.name+'" aria-label="Отсек '+(i+1)+' '+a.name+'" '+(level===i?'aria-current="step"':'')+(i>level?' disabled':'')+' class="'+(i<level||i===level&&won?'done':'')+'"><b>'+(i<level?'✓':pad(i+1))+'</b></button>').join('');
+ const passed=i=>i<level&&i>=level-historyRun.length;
+ $('levels').innerHTML=levels.map((a,i)=>'<button data-level="'+i+'" title="'+pad(i+1)+' · '+a.name+'" aria-label="Отсек '+(i+1)+' '+a.name+'" '+(level===i?'aria-current="step"':'')+(!practice&&i>level?' disabled':'')+' class="'+(passed(i)||i===level&&won?'done':'')+'"><b>'+(passed(i)?'✓':pad(i+1))+'</b></button>').join('');
  $('count').textContent='МАЯК   /   '+pad(level+1)+' из 20';
  $('subtitle').textContent=pad(level+1)+' / '+acts[act];
  }
+ if(practice)$('subtitle').textContent='Тест · '+$('subtitle').textContent;
  $('area').textContent=area.name;
  document.title=area.name+' · Тепловой след';
  $('goal').innerHTML=area.goal.replace('жёлтого шлюза','<b class="gold">жёлтого шлюза</b>').replace('в реактор','в <b class="gold">реактор</b>');
@@ -50,6 +52,7 @@ function enter(n){
  configure(n);startHeat=historyRun.at(-1)?.heat??100;restart()
 }
 function routeMenu(){if(busy)return;
+ if(practice)return openAdmin();
  if(!story())return showHome('special');
  const won=s.end==='win'&&s.heat>=needs[level+1],run=won?[...historyRun,snapshot()]:historyRun;
  $('summary').textContent='Пройдено '+run.length+' из 20   ·   Ходов '+totalTurns()+'   ·   Записей '+countLogs()+' из 20. Соберите все записи за одну кампанию, чтобы передать сигнал спасателям.';
@@ -73,6 +76,7 @@ function returnTo(n){
 function pickLevel(e){if(busy)return;
  const b=e.target.closest('button[data-level]');if(!b)return;
  const n=Number(b.dataset.level);
+ if(practice)return jumpTo(mode,n);
  if(!story())return selectSide(n);
  if(n<level)returnTo(n);
  else if(n===level){if($('route').open)$('route').close();else routeMenu()}
@@ -135,6 +139,7 @@ function recommend(logs=false,warm=false){
 function tip(){
  if(!story())return sideTip();
  if(s.end==='win'&&s.heat<needs[level+1])return ['Не хватает '+(needs[level+1]-s.heat)+'% тепла','Повторите отсек. «С запасом» поможет найти путь с достаточным остатком.'];
+ if(practice&&s.end==='win')return ['Тест пройден','Выберите другой уровень через «Админку». Основное сохранение не изменилось.'];
  if(s.end==='win')return [final()?'Итоги кампании':'Отсек пройден',final()?'Откройте «Маршрут», чтобы прочитать собранные записи.':s.log?'Запись сохранена. Откройте «Маршрут», чтобы прочитать журнал экипажа.':'Вы можете повторить отсек, чтобы сохранить больше тепла или забрать запись.'];
  if(s.end)return ['Попробуйте ещё раз','При повторе у вас снова будет '+startHeat+'% тепла. Канистры вернутся на место.'];
  if(msg)return msg;

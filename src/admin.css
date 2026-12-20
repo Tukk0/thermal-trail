@@ -1,0 +1,29 @@
+#adminBtn{color:#ffbd78;border:1px solid #ffab5d66}
+body[data-test] #adminBtn{background:#ffb360;color:#261607}
+#admin{width:min(94vw,670px);max-height:91svh;padding:clamp(14px,3vw,26px);overscroll-behavior:contain}
+#admin .kicker{color:#ffbd78}
+#packs,#jumpList{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#admin button:not(.x){margin:0;padding:9px 10px;font-size:14px;min-width:0}
+#packs [aria-pressed=true]{background:var(--ice);color:#082235}
+#entryOptions:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:12px;color:#cbe1ef;font-size:14px}
+#entry{font:inherit;color:var(--ice);background:#091c2a;border:1px solid #42657a;border-radius:7px;padding:7px;max-width:100%}
+#jumpList{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
+#jumpList button{justify-content:flex-start;text-align:left;line-height:1.2}
+#jumpList [aria-current]{border-color:#ffb360}
+#jumpList b{font:600 13px monospace;color:#ffbd78}
+#jumpList small{margin-left:auto;color:var(--ice)}
+@media(max-width:1140px){body[data-view=game] header .brand{display:none}header{flex-wrap:wrap}}
+@media(max-width:580px){
+ #jumpList{grid-template-columns:1fr}
+ #admin #packs button{font-size:12px;padding:10px 2px}
+ body:not([data-view=game]) header{max-width:96vw;right:2vw;gap:2px;justify-content:center;padding:4px}
+ body:not([data-view=game]) header .ghost{padding:5px}
+}
+@media(min-width:581px) and (max-height:820px){
+ #admin{padding:16px 21px;max-height:95svh}
+ #admin h2{margin:2px 0;font-size:23px}
+ #admin p{margin:5px 0 10px}
+ #entryOptions:not([hidden]),#jumpList{margin-top:9px}
+ #jumpList{gap:4px 6px}
+ #admin #jumpList button{padding:7px 10px}
+}

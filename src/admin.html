@@ -1,0 +1,19 @@
+<dialog id="admin" aria-labelledby="adminTitle">
+ <button class="x" data-close aria-label="Закрыть">×</button>
+ <div class="kicker">Админка · тестовый запуск</div>
+ <h2 id="adminTitle">Выбор уровня</h2>
+ <p>Выберите уровень. Тестовые ходы не меняют прогресс и рекорды.</p>
+ <div id="packs" role="group" aria-label="Режим игры">
+  <button data-pack="campaign">Кампания</button>
+  <button data-pack="training">Обучение</button>
+  <button data-pack="special">Особые</button>
+ </div>
+ <label id="entryOptions">Тепло на старте
+  <select id="entry">
+   <option value="full">Полный запас</option>
+   <option value="min">Минимум для прохождения</option>
+   <option value="logs">Минимум для всех записей</option>
+  </select>
+ </label>
+ <div id="jumpList"></div>
+</dialog>

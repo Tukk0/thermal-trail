@@ -90,25 +90,22 @@ def sample(voice, key):
             y += .13*wind(rng,t,f*.93,f*1.07)
             pair.append(y*env(t,.44,2.1))
         return stereo(*pair)
-    elif voice == 'velvet':
-        # Mellow electric keys with a struck tine and slow stereo tremolo.
-        t = time(4.5)
-        ph = w*t
-        tone = sin(ph + (.38*exp(-t*3)+.09)*sin(2.003*ph))
-        tine = .35*sin(2.002*ph)*exp(-t*3)+.14*sin(4.01*ph)*exp(-t*11)
-        y = (tone+tine)*env(t,.005,1.05)
-        lfo = .13*sin(23*t)
-        return stereo(y*(1+lfo), y*(1-lfo))
+    elif voice == 'pulse':
+        # Detuned pulse pair. Closing the filter leaves only the fundamental.
+        t = time(1.7)
+        pair = []
+        for side in (-1, 1):
+            ph = w*t*(1+.0026*side) - .14*exp(-t*48)
+            width = .34 + .045*sin(t*9+side)
+            y = sum(sin(k*ph)*sin(np.pi*k*width)/k * exp(-t*(k-1)*3.1)
+                    for k in range(1,11))
+            pair.append(np.tanh(y*1.36)*env(t,.005,.23))
+        return stereo(*pair)
     elif voice == 'ice':
         t = time(4.9)
         y = sum(a*sin(w*t*r)*env(t,.008,d) for r,a,d in
                 [(1,.73,1.2),(1.003,.32,.88),(2.005,.34,.56),(3.012,.11,.44),
                  (4.21,.06,.23),(6.37,.045,.12)])
-    elif voice == 'pluck':
-        t = time(1.8)
-        ph = w*t
-        y = (sin(ph+.94*exp(-t*14)*sin(ph*2.003))+.31*sin(ph*2)*exp(-t*8)
-             +.18*sin(ph*3)*exp(-t*17))*env(t,.004,.26)
     elif voice == 'lead':
         t = time(4.7)
         ph = w*t + f*.0007*sin(28*t)*(1-exp(-2*t)) + .29*exp(-t*20)
@@ -188,7 +185,7 @@ class Studio:
         self.dry[end-n:end] += (y[:n][::-1]*level*np.hanning(n*2)[n-1::-1])[:,None]
         self.hit('wash',at,key,level*.35,4,0,.5)
 
-    def mix(self, delay, decay):
+    def mix(self, delay, decay, rms=.115):
         # Circular delays and a diffuse stereo impulse keep tails intact across the loop.
         for j,amp in enumerate([.52,.245,.105,.05],1):
             src = self.delay[:,::-1] if j%2 else self.delay
@@ -208,7 +205,7 @@ class Studio:
         mix = self.dry+self.drums
         mix = filt(mix,31,'highpass',2)
         # Match average energy while gently rounding rare peaks.
-        mix *= .115/np.sqrt(np.mean(mix**2))
+        mix *= rms/np.sqrt(np.mean(mix**2))
         mix = .93*np.tanh(mix)
         print('seconds', self.n/SR,'peak',round(float(np.max(abs(mix))),3),
               'RMS',round(float(np.sqrt(np.mean(mix**2))),3),flush=True)

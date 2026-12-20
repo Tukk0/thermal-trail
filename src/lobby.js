@@ -1,6 +1,6 @@
 function showHome(view='home'){
  if(busy)return;
- playing=false;clearUI();
+ playing=false;practice=false;delete document.body.dataset.test;clearUI();
  document.body.dataset.view=view;
  document.body.dataset.act='0';
  $('game').hidden=true;$('lobby').hidden=false;

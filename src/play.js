@@ -70,12 +70,12 @@ function draw(){
  else if(s.end){
  const win=s.end==='win',complete=win&&final(),rescue=countLogs()===levels.length;
  $('outcome').textContent=win?(complete?(rescue?'Экипаж спасён!':'Реактор запущен!'):'Шлюз открыт!'):s.end==='cold'?'Вы замёрзли':s.end==='laser'?'Лазер пробил костюм':'Дрон вас поймал';
- $('score').textContent=(complete?'Кампания · ':'')+'Ходов '+(complete?totalTurns():s.turn)+'   /   Тепло '+s.heat+'%';
+ $('score').textContent=(practice?'Тест · ':complete?'Кампания · ':'')+'Ходов '+(complete?totalTurns():s.turn)+'   /   Тепло '+s.heat+'%';
  $('reason').textContent=win?(complete?(rescue?'Маяк передал координаты. Буксир принял всех двенадцать человек.':'Капсулы снова получают тепло. Для сигнала спасателям нужны все записи. Собрано '+countLogs()+' из 20.'):'В отсек «'+levels[level+1].name+'» вы войдёте с тем же запасом тепла — '+s.heat+'%.'):(s.end==='laser'?'Красные лучи опасны. Шагайте на пунктир и сразу уходите с этой клетки.':s.end==='cold'?'До выхода нужно донести хотя бы немного тепла. Попробуйте маршрут через зелёную канистру.':'Дрон занял вашу клетку. Попробуйте отвлечь его приманкой или изменить маршрут.');
  $('logLine').hidden=!win;
  $('logLine').textContent=complete?'Канистр собрано '+historyRun.reduce((a,r)=>a+r.cans,countCans(s))+'   ·   Записей '+countLogs()+'/20':s.log?area.log:'Запись осталась в отсеке. Можно пройти дальше без неё.';
  $('next').hidden=!win;
- $('next').textContent=final()?'Итоги и записи':'Дальше · '+levels[level+1].name+' →';
+ $('next').textContent=final()?(practice?'Выбрать уровень':'Итоги и записи'):'Дальше · '+levels[level+1].name+' →';
  if(win&&!complete&&s.heat<needs[level+1]){
   $('outcome').textContent='Мало тепла для перехода';
   $('reason').textContent='На выходе осталось '+s.heat+'%. Для продолжения нужно '+needs[level+1]+'%. '+(canUndo?'Вернитесь на шаг или повторите отсек.':'Повторите отсек и попробуйте другой путь.');

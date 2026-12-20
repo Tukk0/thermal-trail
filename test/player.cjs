@@ -62,9 +62,13 @@ async function test() {
   assert.equal(sources[0].fader.gain.when,sources[1].fader.gain.when);
   assert.equal(sources[0].fader.gain.value,0);
   assert.equal(sources[1].fader.gain.value,1);
-  ctx.currentTime=129;
+  for(let second=0;second<120;second++){
+    ctx.currentTime=128+second;
+    for(let i=0;i<6;i++)assert.ok(Number.isFinite(player.chime(i)));
+  }
+  ctx.currentTime=249;
   await player.select(null);
-  assert.ok(sources[1].end<=129.03);
+  assert.ok(sources[1].end<=249.03);
   decode=player.select(0);
   pending.shift()();
   await decode;

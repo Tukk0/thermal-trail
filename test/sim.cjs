@@ -1,5 +1,6 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
-const html=fs.readFileSync('thermal-trail.html','utf8'),script=html.split('<script>')[1].split('</script>')[0];
+const admin=process.argv.includes('--admin');
+const html=fs.readFileSync(admin?'thermal-trail-admin.html':'thermal-trail.html','utf8'),script=html.split('<script>')[1].split('</script>')[0];
 const saves=new Map();
 const ids=new Set(Array.from(html.matchAll(/ id="([^"]+)"/g),m=>m[1]));
 function boot(){
@@ -20,7 +21,54 @@ function boot(){
 async function finish(run,params='false'){
  await run('(async()=>{while(!s.end){recommend('+params+');assert.ok(advice,area.name+" "+s.heat+" "+msg);await act(advice)}assert.equal(s.end,"win");assert.ok(success());})();');
 }
+async function testAdmin(){
+ saves.clear();
+ const run=boot();
+ await run('openRoom("campaign");recommend();act(advice)');
+ const checkpoint=new Map(saves);
+ run(`
+  $('adminBtn').onclick();
+  assert.ok($('admin').open);
+  for(const kind of Object.keys(collections)){
+   showPack(kind);
+   assert.equal($('jumpList').innerHTML.split('data-jump=').length-1,collections[kind].length);
+   for(const preset of ['full','min','logs']){
+    $('entry').value=preset;
+    for(let i=0;i<collections[kind].length;i++){
+     $('jumpList').onclick({target:{closest:()=>({dataset:{jump:String(i)}})}});
+     assert.ok(practice&&!$('admin').open);
+     assert.equal(mode,kind); assert.equal(level,i); assert.equal(s.turn,0);
+     assert.equal(startHeat,story()?(preset==='full'?100:preset==='min'?needs[i]:storyNeeds[i]):area.heat);
+     assert.deepEqual(s,initial(startHeat)); assert.equal(historyRun.length,0);
+     assert.ok(!$('levels').innerHTML.includes('disabled'));
+    }
+   }
+  }
+  $('entry').value='min';
+  jumpTo('campaign',18);
+  restart();
+ `);
+ await finish(run);
+ run('const carried=s.heat;$("next").onclick();assert.equal(level,19);assert.equal(startHeat,carried);assert.ok(practice)');
+ await finish(run);
+ run(`$('next').onclick();assert.ok($('admin').open);jumpTo('training',0)`);
+ await finish(run);
+ run('$("next").onclick();assert.ok(practice&&level===1);jumpTo("special",3)');
+ await finish(run);
+ run(`
+  $('next').onclick();assert.ok(practice&&level===4);
+  jumpTo('campaign',1);
+  pickLevel({target:{closest:()=>({dataset:{level:'16'}})}});
+  assert.equal(level,16);assert.equal(s.heat,needs[16]);
+  showHome();$('startCampaign').onclick();
+  assert.ok(!practice);assert.equal(level,0);assert.equal(s.turn,1);
+ `);
+ assert.deepEqual(saves,checkpoint);
+ console.log('Admin: all 28 levels, heat presets, carry, finale, return and save isolation OK');
+}
 async function test(){
+ assert.equal(ids.has('adminBtn'),admin);
+ if(admin)await testAdmin();
  // Muting music stays independent of the selected theme and the effects switch.
  const muted=boot();
  muted('$("music").onclick();$("theme").onchange({target:{value:"1"}});openRoom("training");showHome()');
